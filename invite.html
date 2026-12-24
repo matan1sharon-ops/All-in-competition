@@ -211,21 +211,44 @@
         padding-bottom: 0;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+        gap: 14px 12px;
       }
       .jump a {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 52px;
-        padding: 6px 10px;
-        border: 2px solid var(--ink);
-        border-radius: 14px;
+        gap: 6px;
+        min-height: 104px;
+        padding: 12px 10px;
+        border-radius: 22px;
+        background: var(--c);
+        color: var(--on, #15181b);
+        box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 68%, #000);
         font-weight: 700;
-        font-size: 16px;
+        font-size: 17px;
         line-height: 1.2;
         text-align: center;
         text-decoration: none;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .jump a:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 68%, #000);
+      }
+      .jump span {
+        font-size: 34px;
+        line-height: 1;
+      }
+      @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .jump a:hover span {
+          transform: scale(1.2) rotate(-8deg);
+        }
+        .jump span {
+          transition: transform 0.15s;
+        }
       }
       @media (min-width: 680px) {
         .jump {
@@ -899,6 +922,17 @@
         },
       };
 
+      // section buttons: icon, colour, text colour (dark when not set)
+      const JUMP_LOOK = {
+        facts: ['🎯', '#ffd91f'],
+        dates: ['⏰', '#ff9f43'],
+        register: ['✍️', '#4cd07d'],
+        after: ['💬', '#5cc8f5'],
+        shoot: ['🏹', '#ff8fc0'],
+        rules: ['🤝', '#b79bff'],
+        results: ['🏆', '#d3202c', '#fff'],
+        questions: ['🙋', '#3fd6c6'],
+      };
       // one icon for each rule, in the same order
       const ICONS = [
         '<circle cx="12" cy="12" r="9"/><path d="M10 9l2.5-2v10"/>',
@@ -986,7 +1020,10 @@
 </header>
 <nav class="band jump" id="menu">${Object.entries(t.jump)
           .filter(([id]) => id !== 'questions' || phone)
-          .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+          .map(
+            ([id, label]) =>
+              `<a href="#${id}" style="--c:${JUMP_LOOK[id][1]};--on:${JUMP_LOOK[id][2] || '#15181b'}"><span aria-hidden="true">${JUMP_LOOK[id][0]}</span>${label}</a>`,
+          )
           .join('')}</nav>
 <main>
 <section id="facts" class="band"><h2>${t.facts}</h2>
