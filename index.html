@@ -653,6 +653,16 @@
           padding: 12px;
         }
       }
+      /* online competition: no targets, schedule, elimination or timer */
+      .only-online {
+        display: none !important;
+      }
+      body.online-comp .only-online {
+        display: revert !important;
+      }
+      body.online-comp .no-online {
+        display: none !important;
+      }
     </style>
   </head>
   <body>
@@ -692,7 +702,7 @@
             <span class="icon">🏹</span><span>Entry List</span
             ><span class="badge" id="entry-badge">0</span>
           </div>
-          <div class="nav-item" onclick="showPanel('targets')" data-panel="targets">
+          <div class="nav-item no-online" onclick="showPanel('targets')" data-panel="targets">
             <span class="icon">🎯</span><span>Target Assignment</span>
           </div>
           <div
@@ -704,7 +714,7 @@
           >
             <span class="icon">⚙️</span><span>Target Setup</span>
           </div>
-          <div class="nav-item" onclick="showPanel('schedule')" data-panel="schedule">
+          <div class="nav-item no-online" onclick="showPanel('schedule')" data-panel="schedule">
             <span class="icon">⏰</span><span>Schedule</span>
           </div>
           <div class="nav-item" onclick="showPanel('results')" data-panel="results">
@@ -713,10 +723,14 @@
           <div class="nav-item" onclick="showPanel('scorecards')" data-panel="scorecards">
             <span class="icon">📄</span><span>Scorecards</span>
           </div>
-          <div class="nav-item" onclick="showPanel('elimination')" data-panel="elimination">
+          <div
+            class="nav-item no-online"
+            onclick="showPanel('elimination')"
+            data-panel="elimination"
+          >
             <span class="icon">⚔️</span><span>Elimination</span>
           </div>
-          <div class="nav-item" onclick="showPanel('timer')" data-panel="timer">
+          <div class="nav-item no-online" onclick="showPanel('timer')" data-panel="timer">
             <span class="icon">⏱</span><span>Timer</span>
           </div>
           <div
@@ -906,8 +920,8 @@
           <!-- ENTRIES -->
           <div id="panel-entries" class="panel">
             <div class="card">
-              <div class="card-title" data-t="add_archer_title">Add Archer</div>
-              <div class="form-grid">
+              <div class="card-title no-online" data-t="add_archer_title">Add Archer</div>
+              <div class="form-grid no-online">
                 <div class="form-group">
                   <label data-t="first_name">First Name</label
                   ><input
@@ -966,13 +980,21 @@
                 </div>
               </div>
               <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap">
-                <button class="btn btn-primary" onclick="addArcher()" data-t="add_archer">
+                <button class="btn btn-primary no-online" onclick="addArcher()" data-t="add_archer">
                   + ADD ARCHER
                 </button>
-                <button class="btn btn-secondary" onclick="openImportModal()" data-t="import_csv">
+                <button
+                  class="btn btn-secondary no-online"
+                  onclick="openImportModal()"
+                  data-t="import_csv"
+                >
                   📥 IMPORT CSV
                 </button>
-                <button class="btn btn-secondary" onclick="downloadCSVTemplate()" data-t="template">
+                <button
+                  class="btn btn-secondary no-online"
+                  onclick="downloadCSVTemplate()"
+                  data-t="template"
+                >
                   📋 TEMPLATE
                 </button>
                 <button class="btn btn-secondary" onclick="copyRegLink()" data-t="reg_link">
@@ -1042,9 +1064,10 @@
                       <th id="th-bow2">Bow</th>
                       <th id="th-age2">Age</th>
                       <th id="th-gender">Gender</th>
-                      <th id="th-target">Target</th>
+                      <th id="th-target" class="no-online">Target</th>
+                      <th class="only-online" id="th-status">Status</th>
                       <th>Phone</th>
-                      <th>Email</th>
+                      <th class="no-online">Email</th>
                       <th>💰 Paid</th>
                       <th></th>
                     </tr>
@@ -1529,6 +1552,27 @@
               placeholder="e.g. National Championship 2025"
             />
           </div>
+          <label
+            style="
+              grid-column: 1/-1;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              cursor: pointer;
+              background: var(--surface2);
+              border: 1px solid var(--border2);
+              border-radius: 8px;
+              padding: 12px 14px;
+              font-size: 14px;
+              font-weight: 700;
+            "
+            ><input
+              type="checkbox"
+              id="nc-online"
+              onchange="toggleOnlineFields()"
+              style="width: 18px; height: 18px; accent-color: var(--accent)"
+            /><span id="nc-online-lbl">🌐 Online competition</span></label
+          >
           <div class="form-group">
             <label data-t="date">Date</label><input type="date" id="nc-date" />
           </div>
@@ -1836,6 +1880,17 @@
               <span style="color: var(--muted2); font-weight: 400">(optional)</span></label
             ><input type="url" id="nc-payment" placeholder="https://..." />
           </div>
+          <div
+            id="nc-online-fields"
+            style="
+              display: none;
+              grid-column: 1/-1;
+              background: var(--surface2);
+              border: 1px solid var(--border2);
+              border-radius: 8px;
+              padding: 14px;
+            "
+          ></div>
         </div>
         <div class="modal-actions">
           <button class="btn btn-secondary" onclick="closeModal('modal-new-comp')" data-t="cancel">
@@ -2083,6 +2138,7 @@
       <div style="color: var(--muted2)">…</div>
     </div>
     <script src="he-text.js" data-keep-ltr=".bk-wrap"></script>
+    <script src="online.js"></script>
     <script type="module">
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
       import {
@@ -2599,7 +2655,9 @@
       }
       // Delete a competition and everything under it
       async function deleteCompDeep(id) {
-        for (const name of ['archers', 'contacts', 'scores', 'brackets', 'matches', 'timer']) {
+        const names = ['archers', 'contacts', 'scores', 'brackets', 'matches', 'timer'];
+        if ((await getDoc(compRef(id))).data()?.online) names.push('phones');
+        for (const name of names) {
           const snap = await getDocs(sub(id, name));
           await commitOps(snap.docs.map((d) => (b) => b.delete(d.ref)));
         }
@@ -3228,6 +3286,159 @@
       /* ── DNS (did not start / withdrawn) ── marked archers stay in the entry list but are
          left out of targets, scoring, elimination, scorecards and results */
       const activeArchers = () => archers.filter((a) => !a.dns);
+      /* ── ONLINE COMPETITION ── archers register with a phone number, the admin approves each one,
+         and every archer shoots at home until the end time (fields: see online.js) */
+      let onlineComp = null; // the selected competition, only when it is an online one
+      function setOnlineMode(d) {
+        onlineComp = d && d.online ? d : null;
+        document.body.classList.toggle('online-comp', !!onlineComp);
+        const active = document.querySelector('.nav-item.active');
+        if (onlineComp && active && active.classList.contains('no-online')) showPanel('dashboard');
+      }
+      // Until the archer presses Submit, his score is not part of any result
+      const rankedScore = (id) => {
+        const s = getScore(id);
+        return onlineComp && !s.submitted ? {} : s;
+      };
+      function onlineStatus(a) {
+        const he = currentLang === 'he';
+        const s = getScore(a.id);
+        if (s.submitted)
+          return { key: 'submitted', color: '#2e7d32', text: he ? 'התוצאה נשלחה' : 'Submitted' };
+        if (!a.approved)
+          return {
+            key: 'waiting',
+            color: '#c62828',
+            text: he ? 'ממתין לאישור' : 'Waiting for approval',
+          };
+        const custom = currentDiscipline === 'Custom';
+        const cfg = window._targetConfig || [];
+        const total = custom ? cfg.length || 24 : arrowCfg().ends;
+        const need = (i) => (custom ? cfg[i]?.arrows || 3 : arrowCfg().arrows);
+        const ends = s.ends || {};
+        let done = 0,
+          started = false;
+        for (let i = 0; i < total; i++) {
+          const n = (ends[i] || []).length;
+          if (n) started = true;
+          if (n >= need(i)) done++;
+        }
+        if (done >= total)
+          return {
+            key: 'finished',
+            color: '#e65100',
+            text: he ? 'סיים, לא שלח' : 'Finished, not submitted',
+          };
+        if (started)
+          return {
+            key: 'shooting',
+            color: '#1565c0',
+            text: he ? `יורה, סבב ${done} מתוך ${total}` : `Shooting, end ${done} of ${total}`,
+          };
+        return { key: 'approved', color: '#555', text: he ? 'אושר' : 'Approved' };
+      }
+      window.approveArcher = async (id) => {
+        const a = archers.find((x) => String(x.id) === String(id));
+        if (!a) return;
+        a.approved = true;
+        try {
+          await saveArchers();
+        } catch (e) {
+          a.approved = false;
+          toast('Save failed', 'error');
+        }
+        renderEntries();
+      };
+      // The app can't send WhatsApp by itself: this opens WhatsApp with the message ready to send
+      window.whatsappArcher = (id) => {
+        const a = archers.find((x) => String(x.id) === String(id));
+        if (!a || !onlineComp) return;
+        const he = a.lang !== 'en';
+        const link = `${APP_BASE}/scoring.html?comp=${currentCompId}&lang=${he ? 'he' : 'en'}`;
+        const end = Online.endText(onlineComp.endAt, he ? 'he' : 'en');
+        const state = onlineStatus(a).key;
+        const text =
+          state === 'finished'
+            ? he
+              ? `היי ${a.fname}, סיימתם לירות ב-${onlineComp.name} אבל עוד לא לחצתם שליחה. פותחים את אפליקציית הניקוד, מקלידים את מספר הטלפון ולוחצים שליחה, עד ${end}:\n${link}`
+              : `Hi ${a.fname}, you finished shooting in ${onlineComp.name} but did not press Submit yet. Open the scoring app, type your phone number and press Submit before ${end}:\n${link}`
+            : he
+              ? `היי ${a.fname}, אושרתם לתחרות ${onlineComp.name}! אפשר להתחיל לירות, עד ${end}. פותחים את אפליקציית הניקוד ומקלידים את מספר הטלפון שנרשמתם איתו:\n${link}`
+              : `Hi ${a.fname}, you are confirmed for ${onlineComp.name}! You can start shooting, until ${end}. Open the scoring app and type the phone number you registered with:\n${link}`;
+        window.open(Online.waLink(a.phone, text), '_blank');
+      };
+      const inviteUrl = (l) => `${APP_BASE}/invite.html?comp=${currentCompId}&lang=${l}`;
+      window.openInvite = () => window.open(inviteUrl(currentLang), '_blank');
+      window.copyInvite = (l) => {
+        const url = inviteUrl(l);
+        if (!navigator.clipboard) return prompt('Copy this link:', url);
+        navigator.clipboard
+          .writeText(url)
+          .then(() => toast(t('link_copied'), 'success'))
+          .catch(() => prompt('Copy this link:', url));
+      };
+      // The same fields in the create form (nc-) and in the dashboard card (on-)
+      function onlineFieldsHtml(prefix, d) {
+        const he = currentLang === 'he';
+        const f = (id, label, ph, type = 'text') =>
+          `<div class="form-group"><label>${label}</label><input type="${type}" id="${prefix}-${id}" value="${type === 'datetime-local' ? (d.endAt ? Online.toInput(d.endAt) : '') : d[id] || ''}" placeholder="${ph}"></div>`;
+        return `<div class="form-grid">${f('endAt', he ? 'סיום התחרות (תאריך ושעה)' : 'Competition ends (date and time)', '', 'datetime-local')}${f('distance', he ? 'מרחק' : 'Distance', he ? 'לדוגמה: 18 מטר' : 'e.g. 18 m')}${f('targetFace', he ? 'פני מטרה' : 'Target face', he ? 'לדוגמה: 40 ס״מ' : 'e.g. 40 cm')}${f('fee', he ? 'דמי השתתפות' : 'Entry fee', he ? 'לדוגמה: חינם' : 'e.g. free')}${f('contactPhone', he ? 'וואטסאפ שלך לשאלות' : 'Your WhatsApp for questions', '050...', 'tel')}</div>`;
+      }
+      function readOnlineFields(prefix) {
+        const val = (id) => cleanText(document.getElementById(`${prefix}-${id}`).value.trim());
+        const end = document.getElementById(`${prefix}-endAt`).value;
+        const endAt = end ? new Date(end).getTime() : NaN;
+        if (!(endAt > 0)) {
+          toast(
+            currentLang === 'he' ? 'חסר תאריך ושעת סיום' : 'Set the end date and time',
+            'error',
+          );
+          return null;
+        }
+        return {
+          endAt,
+          date: end.slice(0, 10), // lists and the automatic archive (7 days later) go by the end date
+          distance: val('distance'),
+          targetFace: val('targetFace'),
+          fee: val('fee'),
+          contactPhone: val('contactPhone'),
+        };
+      }
+      window.toggleOnlineFields = () => {
+        const on = document.getElementById('nc-online').checked;
+        ['nc-date', 'nc-numdays', 'nc-location'].forEach((id) => {
+          document.getElementById(id).closest('.form-group').style.display = on ? 'none' : '';
+        });
+        document.getElementById('nc-online-fields').style.display = on ? 'block' : 'none';
+      };
+      window.saveOnlineSettings = async () => {
+        if (!currentCompId) return;
+        const fields = readOnlineFields('on');
+        if (!fields) return;
+        await setDoc(doc(db, 'competitions', currentCompId), fields, { merge: true });
+        toast(currentLang === 'he' ? 'נשמר ✓' : 'Saved ✓', 'success');
+        renderDashboard();
+      };
+      function renderOnlineSettings(el, d) {
+        const he = currentLang === 'he';
+        const titleEl = document.getElementById('reg-card-title');
+        if (titleEl) titleEl.textContent = he ? '🌐 תחרות אונליין' : '🌐 Online competition';
+        const over = Online.isOver(d);
+        const open = !over && !d.regClosed;
+        const waiting = archers.filter((a) => onlineStatus(a).key === 'waiting').length;
+        const status = open
+          ? `<span style="color:#43a047;font-weight:900;">● ${he ? 'ההרשמה פתוחה' : 'REGISTRATION OPEN'}</span>`
+          : `<span style="color:#e53935;font-weight:900;">● ${over ? (he ? 'התחרות הסתיימה' : 'COMPETITION ENDED') : he ? 'ההרשמה סגורה' : 'REGISTRATION CLOSED'}</span>`;
+        el.innerHTML = `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-family:'Barlow Condensed',sans-serif;font-size:16px;">${status}<span style="color:var(--muted2);">${archers.length} ${he ? 'רשומים' : 'registered'} · ${waiting} ${he ? 'ממתינים לאישור' : 'waiting for approval'}</span></div>
+          ${onlineFieldsHtml('on', d)}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn btn-primary btn-sm" onclick="saveOnlineSettings()">${he ? 'שמור' : 'SAVE'}</button>
+            <button class="btn btn-secondary btn-sm" onclick="openInvite()">${he ? '👁 פתח הזמנה' : '👁 OPEN INVITATION'}</button>
+            <button class="btn btn-secondary btn-sm" onclick="copyInvite('he')">${he ? '🔗 קישור להזמנה בעברית' : '🔗 INVITATION LINK (HEBREW)'}</button>
+            <button class="btn btn-secondary btn-sm" onclick="copyInvite('en')">${he ? '🔗 קישור להזמנה באנגלית' : '🔗 INVITATION LINK (ENGLISH)'}</button>
+            <button class="btn ${d.regClosed ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="toggleRegClosed(${d.regClosed ? 'false' : 'true'})">${d.regClosed ? (he ? '🔓 פתח הרשמה' : '🔓 OPEN REGISTRATION') : he ? '🔒 סגור הרשמה' : '🔒 CLOSE REGISTRATION'}</button>
+          </div>`;
+      }
       window.togglePaid = async (id) => {
         const a = archers.find((x) => String(x.id) === String(id));
         if (!a) return;
@@ -3282,6 +3493,9 @@
         });
         Object.keys(savedArcherJson).forEach((aid) => {
           if (ids.has(aid)) return;
+          // online: free the phone number, so the archer can register again
+          const freed = onlineComp && Online.normPhone(JSON.parse(savedArcherJson[aid]).phone);
+          if (freed) ops.push((b) => b.delete(doc(sub(id, 'phones'), freed)));
           ops.push((b) => b.delete(doc(sub(id, 'archers'), aid)));
           ops.push((b) => b.delete(doc(sub(id, 'contacts'), aid)));
           delete savedArcherJson[aid];
@@ -3424,6 +3638,11 @@
       };
       window.openNewCompModal = () => {
         document.getElementById('nc-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('nc-online').checked = false;
+        document.getElementById('nc-online-lbl').textContent =
+          currentLang === 'he' ? '🌐 תחרות אונליין' : '🌐 Online competition';
+        document.getElementById('nc-online-fields').innerHTML = onlineFieldsHtml('nc', {});
+        toggleOnlineFields();
         // Translate modal content directly
         const isHe = currentLang === 'he';
         const modal = document.getElementById('modal-new-comp');
@@ -3451,17 +3670,27 @@
       };
       window.createCompetition = async () => {
         const name = document.getElementById('nc-name').value.trim();
+        const isOnline = document.getElementById('nc-online').checked;
         const date = document.getElementById('nc-date').value;
-        const location = document.getElementById('nc-location').value.trim();
+        const location = isOnline ? '' : document.getElementById('nc-location').value.trim();
         const discipline = document.getElementById('nc-discipline').value;
         const organizer = document.getElementById('nc-organizer').value.trim();
-        const numDays = parseInt(document.getElementById('nc-numdays').value) || 1;
+        const numDays = isOnline ? 1 : parseInt(document.getElementById('nc-numdays').value) || 1;
         if (!name) {
           toast(t('enter_name'), 'error');
           return;
         }
-        if (!date) {
+        if (!date && !isOnline) {
           toast('Please set a start date', 'error');
+          return;
+        }
+        const onlineFields = isOnline ? readOnlineFields('nc') : null;
+        if (isOnline && !onlineFields) return;
+        if (isOnline && onlineFields.endAt <= Date.now()) {
+          toast(
+            currentLang === 'he' ? 'תאריך הסיום כבר עבר' : 'The end date has already passed',
+            'error',
+          );
           return;
         }
         const allowedBows =
@@ -3510,6 +3739,7 @@
           targetConfig: [],
           allowedBows: allowedBows || null,
           allowedAges: allowedAges || null,
+          ...(isOnline ? { online: true, ...onlineFields } : {}),
         });
         closeModal('modal-new-comp');
         toast(t('comp_created'), 'success');
@@ -3537,6 +3767,7 @@
           currentCompId = null;
           document.getElementById('no-comp-msg').style.display = 'block';
           document.getElementById('dash-content').style.display = 'none';
+          setOnlineMode(null);
           return;
         }
         currentCompId = id;
@@ -3562,6 +3793,7 @@
         currentDiscipline = data.discipline || 'Outdoor';
         window._targetConfig = data.targetConfig || [];
         window._compData = data;
+        setOnlineMode(data);
         document.getElementById('no-comp-msg').style.display = 'none';
         document.getElementById('dash-content').style.display = 'block';
         document.getElementById('conn-status').textContent = t('connected');
@@ -3576,6 +3808,7 @@
         currentDiscipline = d.discipline || 'Outdoor';
         window._targetConfig = d.targetConfig || [];
         window._scorecards = d.scorecards || {};
+        setOnlineMode(d);
         updateNavForDiscipline(currentDiscipline);
         const newElimJson = JSON.stringify(d.elimination || {});
         const elimChanged = newElimJson !== window._lastElimJson;
@@ -3590,6 +3823,7 @@
         renderResults();
         renderDashboard();
         renderScorecards();
+        if (onlineComp) renderEntries(); // new registrations and shooting progress, live
         if (onElimPanel) {
           document.getElementById('d-scored').textContent = archers.filter(
             (a) => (getScore(a.id)?.total || 0) > 0,
@@ -3641,6 +3875,14 @@
         const el = document.getElementById('reg-settings');
         if (!el) return;
         lastRegComp = d;
+        if (d.online) {
+          // a live update must not wipe what the admin is typing
+          const typing = el.contains(document.activeElement) && document.activeElement;
+          if (typing && typing.tagName === 'INPUT' && el.dataset.comp === currentCompId) return;
+          el.dataset.comp = currentCompId;
+          return renderOnlineSettings(el, d);
+        }
+        el.dataset.comp = '';
         const he = currentLang === 'he';
         const titleEl = document.getElementById('reg-card-title');
         if (titleEl) titleEl.textContent = he ? '📝 הרשמה' : '📝 Registration';
@@ -3723,9 +3965,9 @@
       function qualCats() {
         const catMap = {};
         activeArchers()
-          .filter((a) => (getScore(a.id)?.total || 0) > 0)
+          .filter((a) => (rankedScore(a.id)?.total || 0) > 0)
           .forEach((a) => {
-            const s = getScore(a.id);
+            const s = rankedScore(a.id);
             const key = `${a.bow}||${a.age}||${a.gender}`;
             if (!catMap[key])
               catMap[key] = { bow: a.bow, age: a.age, gender: a.gender, archers: [] };
@@ -3821,7 +4063,7 @@
         try {
           const comp = await currentCompDoc();
           const subs = {};
-          for (const name of BACKUP_SUBS) {
+          for (const name of comp.online ? [...BACKUP_SUBS, 'phones'] : BACKUP_SUBS) {
             const snap = await getDocs(sub(currentCompId, name));
             subs[name] = {};
             snap.docs.forEach((d) => (subs[name][d.id] = cleanData(d.data())));
@@ -3874,7 +4116,7 @@
           };
           const ref = await addDoc(collection(db, 'competitions'), comp);
           const ops = [];
-          BACKUP_SUBS.forEach((name) =>
+          [...BACKUP_SUBS, 'phones'].forEach((name) =>
             Object.entries(data.subs[name] || {}).forEach(([id, v]) =>
               ops.push((b) => b.set(doc(sub(ref.id, name), id), v)),
             ),
@@ -4029,11 +4271,23 @@
             ? ` · 💰 ${paidCount}/${active.length} ${currentLang === 'he' ? 'שילמו' : 'paid'}`
             : '');
         document.getElementById('entry-badge').textContent = archers.length - dnsCount;
+        document.getElementById('th-status').textContent = isHe ? 'מצב' : 'Status';
+        const onlineCell = (a) => {
+          if (!onlineComp) return '';
+          const st = onlineStatus(a);
+          return `<td style="white-space:nowrap;"><span data-status="${st.key}" style="background:${st.color};color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:5px;">${st.text}</span></td>`;
+        };
+        const onlineButtons = (a) =>
+          !onlineComp || a.dns || getScore(a.id).submitted
+            ? ''
+            : a.approved
+              ? `<button class="btn btn-sm" style="background:#25d366;color:#000;" onclick="whatsappArcher('${a.id}')">💬 WhatsApp</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="approveArcher('${a.id}')">${isHe ? '✓ אשר' : '✓ APPROVE'}</button>`;
         document.getElementById('entries-table').innerHTML =
           filtered
             .map(
               (a) =>
-                `<tr style="${a.dns ? 'opacity:0.45;' : ''}"><td style="color:#999;">${archers.indexOf(a) + 1}</td><td style="color:#111;font-weight:600;">${a.fname} ${a.lname}${a.dns ? ' <span style="background:#c62828;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px;">DNS</span>' : ''}</td><td style="color:#555;">${a.club || '—'}</td><td><span class="tag tag-${a.bow.toLowerCase()}">${a.bow}</span></td><td style="color:#111;">${a.age}</td><td><span class="tag tag-${a.gender.toLowerCase()}">${a.gender}</span></td><td style="color:#1565c0;font-weight:700;">${a.target ? `T${a.target}${a.slot}` : '<span style="color:#999">—</span>'}</td><td style="color:#555;font-size:12px;">${a.phone || '—'}</td><td style="color:#555;font-size:12px;">${a.email || '—'}</td><td style="text-align:center;"><input type="checkbox" ${a.paid ? 'checked' : ''} onchange="togglePaid('${a.id}')" style="width:18px;height:18px;cursor:pointer;" title="Paid"></td><td style="display:flex;gap:4px;"><button class="btn btn-secondary btn-sm" onclick="toggleDNS('${a.id}')" title="${a.dns ? t('dns_restore_tip') : t('dns_tip')}">${a.dns ? '↩' : 'DNS'}</button><button class="btn btn-secondary btn-sm" onclick="openEditArcher('${a.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteArcher('${a.id}')">✕</button></td></tr>`,
+                `<tr style="${a.dns ? 'opacity:0.45;' : ''}"><td style="color:#999;">${archers.indexOf(a) + 1}</td><td style="color:#111;font-weight:600;">${a.fname} ${a.lname}${a.dns ? ' <span style="background:#c62828;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px;">DNS</span>' : ''}</td><td style="color:#555;">${a.club || '—'}</td><td><span class="tag tag-${a.bow.toLowerCase()}">${a.bow}</span></td><td style="color:#111;">${a.age}</td><td><span class="tag tag-${a.gender.toLowerCase()}">${a.gender}</span></td>${onlineCell(a)}<td class="no-online" style="color:#1565c0;font-weight:700;">${a.target ? `T${a.target}${a.slot}` : '<span style="color:#999">—</span>'}</td><td style="color:#555;font-size:12px;"><span dir="ltr">${a.phone || '—'}</span></td><td class="no-online" style="color:#555;font-size:12px;">${a.email || '—'}</td><td style="text-align:center;"><input type="checkbox" ${a.paid ? 'checked' : ''} onchange="togglePaid('${a.id}')" style="width:18px;height:18px;cursor:pointer;" title="Paid"></td><td style="display:flex;gap:4px;">${onlineButtons(a)}<button class="btn btn-secondary btn-sm" onclick="toggleDNS('${a.id}')" title="${a.dns ? t('dns_restore_tip') : t('dns_tip')}">${a.dns ? '↩' : 'DNS'}</button><button class="btn btn-secondary btn-sm" onclick="openEditArcher('${a.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteArcher('${a.id}')">✕</button></td></tr>`,
             )
             .join('') ||
           `<tr><td colspan="11" style="text-align:center;color:#999;padding:24px">${t('no_archers_yet')}</td></tr>`;
@@ -4431,6 +4685,7 @@
         document.getElementById('btn-delete-comp').style.display = 'none';
         document.getElementById('btn-archive-comp').style.display = 'none';
         updateNavForDiscipline('');
+        setOnlineMode(null);
         await loadCompetitions();
         document.getElementById('comp-select').value = '';
         toast(t('archived_ok'), 'success');
@@ -4453,6 +4708,7 @@
         document.getElementById('btn-delete-comp').style.display = 'none';
         document.getElementById('btn-archive-comp').style.display = 'none';
         updateNavForDiscipline('');
+        setOnlineMode(null);
         await loadCompetitions();
         document.getElementById('comp-select').value = '';
         toast(t('deleted_ok'), 'success');
@@ -5393,7 +5649,7 @@
         // every archer of the entry list: the ones without a score yet are listed under the
         // ranking with "—", so the admin can type their totals from the paper card
         const scoredArchers = archers.map((a) => {
-          const s = getScore(a.id) || {};
+          const s = rankedScore(a.id) || {};
           return {
             ...a,
             unscored: !((s.total || 0) > 0),
@@ -5513,9 +5769,9 @@
         const elimData = window._elimData || {};
         const catMap = {};
         archers
-          .filter((a) => (getScore(a.id)?.total || 0) > 0)
+          .filter((a) => (rankedScore(a.id)?.total || 0) > 0)
           .forEach((a) => {
-            const s = getScore(a.id);
+            const s = rankedScore(a.id);
             const key = `${a.bow}||${a.age}||${a.gender}`;
             if (!catMap[key])
               catMap[key] = { key, bow: a.bow, age: a.age, gender: a.gender, archers: [] };
@@ -5994,7 +6250,7 @@
       };
       // the scoring app (archers open it and scan the QR of their target)
       window.copyScoringLink = () => {
-        const url = `${APP_BASE}/scoring.html`;
+        const url = `${APP_BASE}/scoring.html` + (onlineComp ? `?comp=${currentCompId}` : '');
         if (!navigator.clipboard) return prompt('Copy this scoring link:', url);
         navigator.clipboard
           .writeText(url)
@@ -6233,9 +6489,9 @@
         const isCustomDisc = currentDiscipline === 'Custom';
         const showHalves = currentDiscipline === 'Outdoor' || currentDiscipline === 'Indoor';
         const scoredArchers = archers
-          .filter((a) => (getScore(a.id)?.total || 0) > 0)
+          .filter((a) => (rankedScore(a.id)?.total || 0) > 0)
           .map((a) => {
-            const s = getScore(a.id);
+            const s = rankedScore(a.id);
             return {
               ...a,
               total: s.total || 0,

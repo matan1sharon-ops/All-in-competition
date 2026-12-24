@@ -9,6 +9,8 @@ rules_version = '2';
 //   is not archived (phones from the QR), run the timer of a competition that is not archived.
 //   Phones cannot change a match result that the admin already approved.
 //   Phone numbers / emails (contacts) are readable by the club's admins only.
+//   Online competitions: one registration per phone number, nobody can approve himself, and only
+//   an approved archer can be scored, until the end time and until the score is submitted.
 // Older version without login: firestore-open.rules (to go back if needed).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -38,6 +40,22 @@ service cloud.firestore {
     function compOpen(compId) {
       return exists(/databases/$(database)/documents/competitions/$(compId))
         && comp(compId).get('archived', false) != true;
+    }
+    // ── online competitions ──
+    function isOnline(compId) {
+      return comp(compId).get('online', false) == true;
+    }
+    function onlineRunning(compId) {
+      return request.time.toMillis() < comp(compId).get('endAt', 0);
+    }
+    // The app stops at the end time. One more day is allowed here only so that scores shot in time
+    // on a phone without internet can still upload.
+    function onlineUploadOpen(compId) {
+      return request.time.toMillis() < comp(compId).get('endAt', 0) + 86400000;
+    }
+    function isApproved(compId, archerId) {
+      return get(/databases/$(database)/documents/competitions/$(compId)/archers/$(archerId))
+        .data.get('approved', false) == true;
     }
 
     // Club names are public; only the owner creates / renames them
@@ -72,8 +90,19 @@ service cloud.firestore {
       // Entry list: registration form adds archers while the competition is open
       match /archers/{id} {
         allow read: if true;
-        allow create: if compAdmin(compId) || compOpen(compId);
+        allow create: if compAdmin(compId)
+          || (compOpen(compId)
+              && (!isOnline(compId)
+                  || (onlineRunning(compId) && request.resource.data.get('approved', false) != true)));
         allow update, delete: if compAdmin(compId);
+      }
+      // Online: phone number → archer. A phone can ask about one number, never read the list.
+      // A number that is already here can't be written again, so each number registers once.
+      match /phones/{phone} {
+        allow get: if true;
+        allow list, update, delete: if compAdmin(compId);
+        allow create: if compAdmin(compId)
+          || (compOpen(compId) && isOnline(compId) && onlineRunning(compId));
       }
       // Phone / email: private to the club's admins
       match /contacts/{id} {
@@ -84,7 +113,14 @@ service cloud.firestore {
       // Qualification scores: phones score while the competition is open
       match /scores/{id} {
         allow read: if true;
-        allow create, update: if compAdmin(compId) || compOpen(compId);
+        allow create: if compAdmin(compId)
+          || (compOpen(compId)
+              && (!isOnline(compId) || (isApproved(compId, id) && onlineUploadOpen(compId))));
+        allow update: if compAdmin(compId)
+          || (compOpen(compId)
+              && (!isOnline(compId)
+                  || (isApproved(compId, id) && onlineUploadOpen(compId)
+                      && resource.data.get('submitted', false) != true)));
         allow delete: if compAdmin(compId);
       }
       // Elimination matches: phones score them, but cannot change an approved result

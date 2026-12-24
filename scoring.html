@@ -1140,6 +1140,87 @@
             ← BACK TO MENU
           </button>
         </div>
+        <!-- Online competition: the archer opens only his own scorecard, with his phone number -->
+        <div id="login-step-phone" style="display: none">
+          <div class="error-msg" id="online-error"></div>
+          <div style="text-align: center; padding: 10px 4px 14px">
+            <div
+              id="online-comp-name"
+              style="
+                font-family: 'Barlow Condensed', sans-serif;
+                font-size: 22px;
+                font-weight: 900;
+                color: var(--accent);
+              "
+            ></div>
+            <div
+              id="online-ends"
+              style="font-size: 13px; color: var(--muted); margin-top: 4px"
+            ></div>
+            <div style="font-size: 14px; margin-top: 14px" data-t="online_phone_help">
+              Type the phone number you registered with.
+            </div>
+          </div>
+          <input
+            type="tel"
+            id="online-phone"
+            autocomplete="tel"
+            inputmode="tel"
+            dir="ltr"
+            placeholder="050..."
+            onkeydown="if (event.key === 'Enter') openOnlineCard();"
+            style="
+              width: 100%;
+              background: var(--surface2);
+              border: 1px solid var(--border);
+              color: var(--text);
+              padding: 14px;
+              border-radius: 10px;
+              font-size: 20px;
+              text-align: center;
+              margin-bottom: 12px;
+              outline: none;
+            "
+          />
+          <button
+            class="login-btn"
+            id="online-open-btn"
+            onclick="openOnlineCard()"
+            data-t="online_open"
+          >
+            OPEN MY SCORECARD →
+          </button>
+          <button class="login-back" onclick="goToMainMenu()" style="margin-top: 12px">
+            ← BACK TO MENU
+          </button>
+        </div>
+        <div id="login-step-online" style="display: none; text-align: center">
+          <div id="online-state-icon" style="font-size: 44px; margin: 8px 0"></div>
+          <div
+            id="online-state-title"
+            style="
+              font-family: 'Barlow Condensed', sans-serif;
+              font-size: 26px;
+              font-weight: 900;
+              color: var(--accent);
+            "
+          ></div>
+          <div
+            id="online-state-text"
+            style="font-size: 14px; line-height: 1.6; margin: 8px 0 16px"
+          ></div>
+          <button
+            class="login-btn"
+            id="online-results-btn"
+            onclick="openOnlineResults()"
+            data-t="online_results"
+          >
+            🏆 RESULTS
+          </button>
+          <button class="login-back" onclick="backToStep1()" style="margin-top: 12px" data-t="back">
+            ← BACK
+          </button>
+        </div>
         <div id="login-step-qual" style="display: none">
           <div
             style="
@@ -1374,6 +1455,25 @@
           flex-shrink: 0;
         "
       ></div>
+      <!-- Online competition: the score counts only after Submit -->
+      <div
+        id="online-submit-bar"
+        style="
+          display: none;
+          padding: 12px;
+          background: var(--surface);
+          border-bottom: 1px solid var(--border);
+          text-align: center;
+          flex-shrink: 0;
+        "
+      >
+        <div style="font-size: 13px; margin-bottom: 10px" data-t="online_check">
+          Check your scores one last time. After you press Submit you cannot change them.
+        </div>
+        <button class="login-btn" onclick="submitOnlineScore()" data-t="online_submit">
+          SUBMIT ✓
+        </button>
+      </div>
       <div id="summary-list" style="flex: 1; overflow-y: auto; background: #fff; color: #111"></div>
     </div>
 
@@ -1383,6 +1483,7 @@
       src="he-text.js"
       data-keep-ltr="#scoring-screen, #match-screen, #summary-screen"
     ></script>
+    <script src="online.js"></script>
     <script type="module">
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
       import {
@@ -1575,6 +1676,7 @@
         compData = null,
         selectedArcherId = null,
         discipline = 'Outdoor';
+      let onlineComp = null; // set only when the page was opened for an online competition
       let targetConfig = [];
       let targetNum = null,
         targetArchers = [],
@@ -1803,6 +1905,27 @@
           threed_lbl: '🦌 3D',
           kill_lbl: '🎯 Kill',
           arrows: 'arrows',
+          online_phone_help: 'Type the phone number you registered with.',
+          online_open: 'OPEN MY SCORECARD →',
+          online_ends: 'Ends',
+          online_confirm_archer: 'Your scorecard',
+          online_bad_phone: 'Please check the phone number.',
+          online_not_found: 'This phone number is not registered for this competition.',
+          online_no_conn: 'No connection. Check the internet and try again.',
+          online_waiting: 'Waiting for confirmation',
+          online_waiting_text: 'We got your registration. Please wait for the organizer.',
+          online_done: 'Score submitted',
+          online_done_text: 'You finished. Your score is saved.',
+          online_done_offline:
+            'You have no internet now. Your score is saved on this phone. Open the app again when you have internet, so it is sent.',
+          online_closed: 'Closed',
+          online_closed_text: 'The competition has ended.',
+          online_total: 'Total',
+          online_results: '🏆 RESULTS',
+          online_check:
+            'Check your scores one last time. After you press Submit you cannot change them.',
+          online_submit: 'SUBMIT ✓',
+          online_submit_ask: 'Submit your score? You cannot change it afterwards.',
         },
         he: {
           competition: 'תחרות',
@@ -1867,6 +1990,26 @@
           threed_lbl: '🦌 3D',
           kill_lbl: '🎯 קטילה',
           arrows: 'חצים',
+          online_phone_help: 'הקלידו את מספר הטלפון שנרשמתם איתו.',
+          online_open: 'פתיחת כרטיס הניקוד שלי ←',
+          online_ends: 'סיום',
+          online_confirm_archer: 'כרטיס הניקוד שלכם',
+          online_bad_phone: 'בדקו את מספר הטלפון.',
+          online_not_found: 'מספר הטלפון הזה לא רשום לתחרות.',
+          online_no_conn: 'אין חיבור. בדקו את האינטרנט ונסו שוב.',
+          online_waiting: 'ממתין לאישור',
+          online_waiting_text: 'קיבלנו את ההרשמה. חכו לאישור המארגן.',
+          online_done: 'התוצאה נשלחה',
+          online_done_text: 'סיימתם. התוצאה שמורה.',
+          online_done_offline:
+            'אין לכם אינטרנט עכשיו. התוצאה שמורה בטלפון. פתחו שוב את האפליקציה כשיש אינטרנט כדי שהיא תישלח.',
+          online_closed: 'סגור',
+          online_closed_text: 'התחרות הסתיימה.',
+          online_total: 'סה״כ',
+          online_results: '🏆 תוצאות',
+          online_check: 'בדקו את התוצאות פעם אחרונה. אחרי שלוחצים שליחה אי אפשר לשנות אותן.',
+          online_submit: 'שליחה ✓',
+          online_submit_ask: 'לשלוח את התוצאה? אחרי השליחה אי אפשר לשנות אותה.',
         },
       };
       window.setLang = function (lang) {
@@ -1919,6 +2062,7 @@
             guide_sub: 'איך נרשמים ומנקדים',
           },
         };
+        showOnlineHeader();
         const L = menuLabels[lang] || menuLabels.en;
         const ids = {
           score: 'menu-lbl-score',
@@ -1947,7 +2091,10 @@
         }
       };
       function initLang() {
-        const saved = localStorage.getItem('scoringLang') || 'en';
+        const linkLang = new URLSearchParams(location.search).get('lang');
+        const saved = ['he', 'en'].includes(linkLang)
+          ? linkLang
+          : localStorage.getItem('scoringLang') || 'en';
         setLang(saved);
       }
       /* ── MAIN MENU ── */
@@ -1963,7 +2110,7 @@
       window.goToScoring = () => {
         document.getElementById('main-menu').style.display = 'none';
         document.getElementById('login-screen').style.display = 'flex';
-        showLoginStep('login-step-1');
+        backToStep1();
       };
       window.toggleResultsDropdown = async () => {
         const dd = document.getElementById('results-dropdown');
@@ -1985,7 +2132,7 @@
           snap.docs.forEach((d) => {
             const c = cleanData(d.data());
             if (c.archived) return;
-            if (!c.date) {
+            if (!c.date || c.online) {
               comps.push({ id: d.id, name: c.name });
               return;
             }
@@ -2219,11 +2366,162 @@
         showLoginStep('login-step-qual');
       };
       function showLoginStep(id) {
-        ['login-step-1', 'login-step-qual', 'login-step-match', 'login-step-2'].forEach((s) => {
+        [
+          'login-step-1',
+          'login-step-qual',
+          'login-step-match',
+          'login-step-2',
+          'login-step-phone',
+          'login-step-online',
+        ].forEach((s) => {
           document.getElementById(s).style.display = s === id ? 'block' : 'none';
         });
       }
-      window.backToStep1 = () => showLoginStep('login-step-1');
+      window.backToStep1 = () => showLoginStep(onlineComp ? 'login-step-phone' : 'login-step-1');
+
+      /* ── ONLINE COMPETITION ──
+         Opened with scoring.html?comp=… (no target). The archer types his phone number:
+         phones/{number} → archer → waiting / scorecard / submitted / closed. */
+      function showOnlineHeader() {
+        if (!onlineComp) return;
+        document.getElementById('online-comp-name').textContent = '🏆 ' + (onlineComp.name || '');
+        document.getElementById('online-ends').textContent =
+          t('online_ends') + ': ' + Online.endText(onlineComp.endAt, currentLang);
+      }
+      async function initOnline(id) {
+        let snap;
+        try {
+          snap = await getDoc(compRef(id));
+        } catch (e) {
+          return showScanError(t('online_no_conn'));
+        }
+        if (!snap.exists() || !snap.data().online) return; // normal competition: the QR opens it
+        onlineComp = { id, ...cleanData(snap.data()) };
+        // the end time can be moved by the organizer while the app is open
+        onSnapshot(
+          compRef(id),
+          (s) => {
+            if (!s.exists()) return;
+            onlineComp = { id, ...cleanData(s.data()) };
+            showOnlineHeader();
+          },
+          () => {},
+        );
+        showOnlineHeader();
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'flex';
+        showLoginStep('login-step-phone');
+      }
+      function onlineState(icon, key, text) {
+        ['scoring-screen', 'summary-screen', 'main-menu'].forEach(
+          (s) => (document.getElementById(s).style.display = 'none'),
+        );
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('online-state-icon').textContent = icon;
+        document.getElementById('online-state-title').textContent = t(key);
+        document.getElementById('online-state-text').textContent = text || t(key + '_text');
+        document.getElementById('online-results-btn').style.display =
+          key === 'online_waiting' ? 'none' : 'block';
+        showLoginStep('login-step-online');
+      }
+      const onlineClosed = () => Online.isOver(onlineComp) || onlineComp.archived;
+      const showOnlineDone = (total) =>
+        onlineState(
+          '✅',
+          'online_done',
+          `${t('online_total')}: ${total || 0}. ` +
+            t(navigator.onLine ? 'online_done_text' : 'online_done_offline'),
+        );
+      window.openOnlineResults = () =>
+        window.open(`${APP_BASE}/results.html?comp=${onlineComp.id}&lang=${currentLang}`, '_blank');
+      window.openOnlineCard = async () => {
+        const err = document.getElementById('online-error');
+        const fail = (key) => {
+          err.textContent = t(key);
+          err.style.display = 'block';
+        };
+        err.style.display = 'none';
+        const phone = Online.normPhone(document.getElementById('online-phone').value);
+        if (!phone) return fail('online_bad_phone');
+        const btn = document.getElementById('online-open-btn');
+        btn.disabled = true;
+        try {
+          const id = onlineComp.id;
+          const ph = await getDoc(doc(sub(id, 'phones'), phone));
+          if (!ph.exists()) return fail('online_not_found');
+          const aSnap = await getDoc(doc(sub(id, 'archers'), ph.data().archerId));
+          if (!aSnap.exists()) return fail('online_not_found');
+          const archer = { ...cleanData(aSnap.data()), id: aSnap.id, slot: '' };
+          // offline and never opened on this phone before: start from what the phone knows
+          const sSnap = await getDoc(doc(sub(id, 'scores'), scoreKey(archer.id))).catch(() => null);
+          const score = sSnap?.exists() ? cleanData(sSnap.data()) : null;
+          if (score?.submitted) return showOnlineDone(score.total);
+          if (onlineClosed()) return onlineState('🔒', 'online_closed');
+          if (!archer.approved || archer.dns) return onlineState('⏳', 'online_waiting');
+          compId = id;
+          compData = { ...onlineComp, scores: score ? { [scoreKey(archer.id)]: score } : {} };
+          discipline = compData.discipline || 'Outdoor';
+          targetConfig = compData.targetConfig || [];
+          matchData = null;
+          targetNum = 1;
+          targetArchers = [archer];
+          document.getElementById('confirm-archers').innerHTML =
+            '<div class="confirm-archer"><div style="flex:1;padding:0 10px;"><div class="confirm-name">' +
+            archer.name +
+            '</div><div class="confirm-cat">' +
+            archer.bow +
+            ' · ' +
+            archer.age +
+            '</div></div></div>';
+          document.querySelector(
+            '[data-t="confirm_archers"], [data-t="online_confirm_archer"]',
+          ).dataset.t = 'online_confirm_archer';
+          document.querySelector('[data-t="online_confirm_archer"]').textContent =
+            t('online_confirm_archer');
+          showLoginStep('login-step-2');
+        } catch (e) {
+          console.error('online card', e);
+          fail('online_no_conn');
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      window.submitOnlineScore = () => {
+        const a = targetArchers[0];
+        if (!onlineComp || !a || !isArcherDone(a.id)) return;
+        if (onlineClosed()) return closeOnlineScoring();
+        if (!confirm(t('online_submit_ask'))) return;
+        stopQualSync();
+        saveQualScores();
+        const total = scores[a.id].total;
+        const saved = setDoc(
+          doc(sub(compId, 'scores'), scoreKey(a.id)),
+          { submitted: true, submittedAt: new Date().toISOString() },
+          { merge: true },
+        );
+        trackWrite(saved);
+        showOnlineDone(total);
+        // refused by the database (e.g. approval removed): never leave "submitted" on the screen
+        const stillHere = () =>
+          document.getElementById('login-step-online').style.display === 'block';
+        saved.then(
+          () => stillHere() && showOnlineDone(total),
+          () => stillHere() && showLoginStep('login-step-phone'),
+        );
+      };
+      // The end time arrived while the scorecard is open: keep what was shot, stop scoring
+      function closeOnlineScoring() {
+        saveQualScores(true);
+        stopQualSync();
+        onlineState('🔒', 'online_closed');
+      }
+      setInterval(() => {
+        if (!onlineComp || !onlineClosed()) return;
+        const open = ['scoring-screen', 'summary-screen'].some(
+          (s) => document.getElementById(s).style.display === 'flex',
+        );
+        if (open) closeOnlineScoring();
+      }, 5000);
       /* ── SCORING ── */
       window.startScoring = () => {
         const cfg = getConfig(),
@@ -2281,7 +2579,12 @@
         editingEnd = null;
         pendingAdvanceEnd = null;
         document.getElementById('s-comp-name').textContent = compData.name || '';
-        document.getElementById('s-target-label').textContent = t('target') + ' ' + targetNum;
+        document.getElementById('s-target-label').textContent = onlineComp
+          ? ''
+          : t('target') + ' ' + targetNum;
+        // online: one archer, so no archer tabs and no A/B/C/D letter
+        document.getElementById('archer-tabs').style.display = onlineComp ? 'none' : '';
+        document.getElementById('s-archer-slot').style.display = onlineComp ? 'none' : '';
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('scoring-screen').style.display = 'flex';
         renderTabs();
@@ -3099,6 +3402,10 @@
       function applyRemoteScore(archerId, raw) {
         const s = scores[archerId];
         if (!s) return;
+        if (onlineComp && raw.submitted) {
+          stopQualSync();
+          return showOnlineDone(raw.total); // submitted from another phone
+        }
         const remote = endsFromRaw(raw);
         const base = qualBase[archerId] || (qualBase[archerId] = {});
         let changed = false;
@@ -3312,8 +3619,10 @@
       function showQualSummary() {
         document.getElementById('scoring-screen').style.display = 'none';
         document.getElementById('summary-screen').style.display = 'flex';
-        document.getElementById('sum-title').textContent =
-          t('target') + ' ' + targetNum + ' — ' + t('complete');
+        document.getElementById('sum-title').textContent = onlineComp
+          ? t('complete')
+          : t('target') + ' ' + targetNum + ' — ' + t('complete');
+        document.getElementById('online-submit-bar').style.display = onlineComp ? 'block' : 'none';
         summaryArcherIdx = 0;
         renderSummaryTabs();
         renderSummaryScorecard(0);
@@ -3414,8 +3723,7 @@
           });
           list.innerHTML =
             '<div style="background:#37474f;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:#aaa;">' +
-            a.slot +
-            ' · ' +
+            (a.slot ? a.slot + ' · ' : '') +
             a.bow +
             ' · ' +
             a.age +
@@ -3431,8 +3739,7 @@
         if (discipline === '3D' || discipline === 'Field') {
           list.innerHTML =
             '<div style="background:#37474f;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:#aaa;">' +
-            a.slot +
-            ' · ' +
+            (a.slot ? a.slot + ' · ' : '') +
             a.bow +
             ' · ' +
             a.age +
@@ -3452,8 +3759,7 @@
         if (discipline === 'Outdoor') {
           list.innerHTML =
             '<div style="background:#37474f;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:#aaa;">' +
-            a.slot +
-            ' · ' +
+            (a.slot ? a.slot + ' · ' : '') +
             a.bow +
             ' · ' +
             a.age +
@@ -3524,8 +3830,7 @@
         } else {
           list.innerHTML =
             '<div style="background:#37474f;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:11px;color:#aaa;">' +
-            a.slot +
-            ' · ' +
+            (a.slot ? a.slot + ' · ' : '') +
             a.bow +
             ' · ' +
             a.age +
@@ -4575,7 +4880,7 @@
         const list = [];
         snap.docs.forEach((d) => {
           const c = cleanData(d.data());
-          if (c.archived || !c.date) return;
+          if (c.archived || !c.date || c.online) return; // online competitions have no targets
           if (club && c.clubId && c.clubId !== club) return; // signs of one club: only its competitions
           const start = new Date(c.date);
           start.setHours(0, 0, 0, 0);
@@ -4765,6 +5070,8 @@
         autoLoginFromQR(qrComp, qrTarget);
       } else if (qrTarget) {
         openTargetFromQR(qrTarget, params.get('club'));
+      } else if (qrComp) {
+        initOnline(qrComp);
       }
     </script>
     <script>

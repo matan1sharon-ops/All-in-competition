@@ -421,11 +421,16 @@
         });
         return elim;
       }
+      // Online competition: a score counts only after the archer pressed Submit
+      function publicScores(comp, scores) {
+        if (!comp.online) return scores;
+        return Object.fromEntries(Object.entries(scores).filter(([, s]) => s.submitted));
+      }
       function assembleComp(compSnap, archerDocs, contactDocs, scoreDocs, bracketDocs, matchDocs) {
         return {
           ...cleanData(compSnap.data()),
           archers: buildArchers(archerDocs, contactDocs),
-          scores: buildScores(scoreDocs),
+          scores: publicScores(compSnap.data(), buildScores(scoreDocs)),
           elimination: buildElimination(bracketDocs, matchDocs),
         };
       }
@@ -580,8 +585,12 @@
         },
       };
       function initResultsLang() {
+        const linkLang = new URLSearchParams(location.search).get('lang');
         const saved =
-          localStorage.getItem('adminLang') || localStorage.getItem('scoringLang') || 'en';
+          (['he', 'en'].includes(linkLang) && linkLang) ||
+          localStorage.getItem('adminLang') ||
+          localStorage.getItem('scoringLang') ||
+          'en';
         currentLang = saved;
         if (window.HeText) HeText.setLang(currentLang);
         applyResultsTranslations();

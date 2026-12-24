@@ -375,6 +375,10 @@
         <div class="form-group">
           <label id="lbl-phone">Phone *</label>
           <input type="tel" id="phone" autocomplete="tel" placeholder="+972..." />
+          <div
+            id="phone-note"
+            style="display: none; font-size: 12px; color: var(--accent); margin-top: 6px"
+          ></div>
         </div>
         <div class="form-group">
           <label id="lbl-email">Email</label>
@@ -484,6 +488,7 @@
     </div>
 
     <script src="he-text.js"></script>
+    <script src="online.js"></script>
     <script type="module">
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
       import {
@@ -539,7 +544,10 @@
       const params = new URLSearchParams(window.location.search);
       const compId = params.get('comp');
       let compData = null;
-      let currentLang = localStorage.getItem('registerLang') || 'en';
+      const linkLang = params.get('lang'); // the invitation link opens in its own language
+      let currentLang = ['he', 'en'].includes(linkLang)
+        ? linkLang
+        : localStorage.getItem('registerLang') || 'en';
       if (window.HeText) HeText.setLang(currentLang);
 
       const T = {
@@ -570,6 +578,13 @@
           enter_fname: 'Please enter your first name.',
           enter_lname: 'Please enter your last name.',
           already_registered: 'is already registered for this competition.',
+          phone_taken:
+            'This phone number is already registered. Each archer needs a different number.',
+          phone_bad: 'Please check the phone number.',
+          phone_note: 'Write it carefully! You need this exact number to open your scorecard.',
+          online_ends: 'Ends',
+          online_success:
+            'We got your registration. The organizer will confirm you, and you will get a WhatsApp message. Then you can start shooting.',
           reg_closed: 'Registration is closed.',
           reg_full: 'Registration is full.',
           reg_failed: 'Registration failed. Please try again.',
@@ -614,6 +629,12 @@
           enter_fname: 'הזינו שם פרטי.',
           enter_lname: 'הזינו שם משפחה.',
           already_registered: 'כבר רשום לתחרות זו.',
+          phone_taken: 'מספר הטלפון הזה כבר רשום. לכל קשת צריך מספר אחר.',
+          phone_bad: 'בדקו את מספר הטלפון.',
+          phone_note: 'כתבו אותו בזהירות! תצטרכו בדיוק את המספר הזה כדי לפתוח את כרטיס הניקוד.',
+          online_ends: 'סיום',
+          online_success:
+            'קיבלנו את ההרשמה. המארגן יאשר אתכם ותקבלו הודעת וואטסאפ. אז אפשר להתחיל לירות.',
           reg_closed: 'ההרשמה סגורה.',
           reg_full: 'ההרשמה מלאה.',
           reg_failed: 'ההרשמה נכשלה. נסו שוב.',
@@ -675,6 +696,11 @@
         if (payBtn) payBtn.textContent = t('click_to_pay');
         const lblResults = document.getElementById('lbl-results');
         if (lblResults) lblResults.textContent = t('live_results');
+        if (compData?.online) {
+          document.getElementById('success-sub-text').textContent = t('online_success');
+          document.getElementById('phone-note').textContent = t('phone_note');
+          showOnlineHeader();
+        }
         document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
         document.getElementById('lang-he').classList.toggle('active', currentLang === 'he');
         document.documentElement.lang = currentLang;
@@ -713,9 +739,14 @@
         document.getElementById('schedule-section').style.display = 'none';
         document.getElementById('form-section').style.display = 'block';
       };
+      // Online competition: no schedule screen, no email, only the end time
+      function showOnlineHeader() {
+        document.getElementById('comp-display').textContent =
+          `🏆 ${compData.name}  ·  ${t('online_ends')} ${Online.endText(compData.endAt, currentLang)}`;
+      }
       // null when registration is open, otherwise the message to show
       async function regClosedMsg(d) {
-        if (d.regClosed) return t('reg_closed');
+        if (d.regClosed || Online.isOver(d)) return t('reg_closed');
         if (d.regDeadline && Date.now() > new Date(d.regDeadline).getTime()) return t('reg_closed');
         if (d.maxEntries) {
           const all = await getDocs(collection(db, 'competitions', compId, 'archers'));
@@ -759,11 +790,19 @@
                 .join('')
             : `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">No schedule yet.</div>`;
           document.getElementById('schedule-sessions').innerHTML = sessHtml;
-          document.getElementById('schedule-section').style.display = 'block';
+          document.getElementById('schedule-section').style.display = compData.online
+            ? 'none'
+            : 'block';
           document.getElementById('comp-display').textContent =
             `🏆 ${compData.name}` +
             (compData.date ? `  ·  ${compData.date}` : '') +
             (compData.location ? `  ·  ${compData.location}` : '');
+          if (compData.online) {
+            document.getElementById('email').closest('.form-group').style.display = 'none';
+            document.getElementById('phone-note').style.display = 'block';
+            applyLang();
+            showRegistrationForm();
+          }
           document.title = `${t('sub_title')} — ${compData.name}`;
           // Filter bow types if allowedBows set (Custom discipline)
           if (compData.allowedBows && compData.allowedBows.length) {
@@ -814,6 +853,11 @@
           showError(t('enter_phone'));
           return;
         }
+        const phoneId = compData.online ? Online.normPhone(phone) : null;
+        if (compData.online && !phoneId) {
+          showError(t('phone_bad'));
+          return;
+        }
 
         const btn = document.getElementById('submit-btn');
         btn.disabled = true;
@@ -839,6 +883,15 @@
             return;
           }
 
+          // Online: one registration per phone number (the database rules refuse a second one too)
+          const phoneRef = phoneId && doc(db, 'competitions', compId, 'phones', phoneId);
+          if (phoneRef && (await getDoc(phoneRef)).exists()) {
+            showError(t('phone_taken'));
+            btn.disabled = false;
+            btn.textContent = t('register_btn');
+            return;
+          }
+
           // One archer doc + one contact doc (same ID), saved together
           const archerRef = doc(archersCol);
           const batch = writeBatch(db);
@@ -854,7 +907,10 @@
             target: null,
             slot: null,
             registeredAt: new Date().toISOString(),
+            // online: waits for the organizer; the WhatsApp message is written in this language
+            ...(phoneRef ? { approved: false, lang: currentLang } : {}),
           });
+          if (phoneRef) batch.set(phoneRef, { archerId: archerRef.id });
           batch.set(doc(db, 'competitions', compId, 'contacts', archerRef.id), { phone, email });
           await batch.commit();
 
@@ -873,7 +929,7 @@
             { icon: '📅', label: t('age_lbl'), val: age },
             { icon: '⚧', label: t('gender_lbl'), val: gLabel },
             ...(club ? [{ icon: '🏛', label: t('club_lbl'), val: club }] : []),
-            { icon: '📱', label: t('phone'), val: phone },
+            { icon: '📱', label: t('phone'), val: `<span dir="ltr">${phone}</span>` },
             ...(email ? [{ icon: '✉️', label: t('email'), val: email }] : []),
           ];
           document.getElementById('success-archer-rows').innerHTML = archerRows
@@ -886,7 +942,17 @@
           // Competition details rows
           const compRows = [
             { icon: '🏆', label: '', val: `<strong>${compData.name}</strong>` },
-            ...(compData.date ? [{ icon: '📅', label: '', val: compData.date }] : []),
+            ...(compData.online
+              ? [
+                  {
+                    icon: '📅',
+                    label: t('online_ends'),
+                    val: Online.endText(compData.endAt, currentLang),
+                  },
+                ]
+              : compData.date
+                ? [{ icon: '📅', label: '', val: compData.date }]
+                : []),
             ...(compData.location ? [{ icon: '📍', label: '', val: compData.location }] : []),
             ...(compData.discipline ? [{ icon: '🎯', label: '', val: compData.discipline }] : []),
           ];
@@ -899,7 +965,8 @@
 
           // Set links
           const base = APP_BASE;
-          document.getElementById('link-scoring').href = `${base}/scoring.html?comp=${compId}`;
+          document.getElementById('link-scoring').href =
+            `${base}/scoring.html?comp=${compId}` + (compData.online ? `&lang=${currentLang}` : '');
           document.getElementById('link-results').href = `${base}/results.html?comp=${compId}`;
           // Payment link
           const payWrap = document.getElementById('payment-btn-wrap');
