@@ -653,6 +653,22 @@
           padding: 12px;
         }
       }
+      .nc-type {
+        min-height: 54px;
+        border-radius: 10px;
+        border: 2px solid var(--border2);
+        background: var(--surface2);
+        color: var(--text);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .nc-type.on {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #000;
+      }
       /* online competition: no targets, schedule, elimination or timer */
       .only-online {
         display: none !important;
@@ -1552,27 +1568,15 @@
               placeholder="e.g. National Championship 2025"
             />
           </div>
-          <label
-            style="
-              grid-column: 1/-1;
-              display: flex;
-              align-items: center;
-              gap: 10px;
-              cursor: pointer;
-              background: var(--surface2);
-              border: 1px solid var(--border2);
-              border-radius: 8px;
-              padding: 12px 14px;
-              font-size: 14px;
-              font-weight: 700;
-            "
-            ><input
-              type="checkbox"
-              id="nc-online"
-              onchange="toggleOnlineFields()"
-              style="width: 18px; height: 18px; accent-color: var(--accent)"
-            /><span id="nc-online-lbl">🌐 Online competition</span></label
-          >
+          <div style="grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <input type="checkbox" id="nc-online" style="display: none" />
+            <button type="button" class="nc-type" id="nc-type-normal" onclick="setCompType(false)">
+              🏹 Normal
+            </button>
+            <button type="button" class="nc-type" id="nc-type-online" onclick="setCompType(true)">
+              🌐 Online
+            </button>
+          </div>
           <div class="form-group">
             <label data-t="date">Date</label><input type="date" id="nc-date" />
           </div>
@@ -1598,11 +1602,11 @@
           <div class="form-group">
             <label data-t="discipline">Discipline</label
             ><select id="nc-discipline" onchange="toggleCustomCategories()">
-              <option>Outdoor</option>
-              <option>Indoor</option>
-              <option>3D</option>
-              <option>Field</option>
-              <option>Custom</option>
+              <option value="Outdoor">Outdoor</option>
+              <option value="Indoor">Indoor</option>
+              <option value="3D">3D</option>
+              <option value="Field">Field</option>
+              <option value="Custom">Custom</option>
             </select>
           </div>
           <div
@@ -3411,8 +3415,11 @@
           contactPhone: val('contactPhone'),
         };
       }
-      window.toggleOnlineFields = () => {
-        const on = document.getElementById('nc-online').checked;
+      // New competition form: normal or online
+      window.setCompType = (on) => {
+        document.getElementById('nc-online').checked = on;
+        document.getElementById('nc-type-normal').classList.toggle('on', !on);
+        document.getElementById('nc-type-online').classList.toggle('on', on);
         ['nc-date', 'nc-numdays', 'nc-location'].forEach((id) => {
           document.getElementById(id).closest('.form-group').style.display = on ? 'none' : '';
         });
@@ -3646,11 +3653,15 @@
       };
       window.openNewCompModal = () => {
         document.getElementById('nc-date').value = new Date().toISOString().split('T')[0];
-        document.getElementById('nc-online').checked = false;
-        document.getElementById('nc-online-lbl').textContent =
-          currentLang === 'he' ? '🌐 תחרות אונליין' : '🌐 Online competition';
+        const heb = currentLang === 'he';
+        document.getElementById('nc-type-normal').textContent = heb
+          ? '🏹 תחרות רגילה'
+          : '🏹 Normal competition';
+        document.getElementById('nc-type-online').textContent = heb
+          ? '🌐 תחרות אונליין'
+          : '🌐 Online competition';
         document.getElementById('nc-online-fields').innerHTML = onlineFieldsHtml('nc', {});
-        toggleOnlineFields();
+        setCompType(false);
         // Translate modal content directly
         const isHe = currentLang === 'he';
         const modal = document.getElementById('modal-new-comp');
