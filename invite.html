@@ -200,6 +200,58 @@
         border: 2px dashed currentColor;
         cursor: not-allowed;
       }
+      /* section buttons + the way back to them */
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+      .jump {
+        padding-top: 24px;
+        padding-bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .jump a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 6px 10px;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+      }
+      @media (min-width: 680px) {
+        .jump {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .up {
+        position: fixed;
+        z-index: 4;
+        inset-inline-end: 12px;
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #15181b;
+        color: #fff;
+        border: 2px solid #fff;
+        font-size: 22px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .up[hidden] {
+        display: none;
+      }
       /* key facts */
       .kpis {
         display: grid;
@@ -615,6 +667,18 @@
           open: 'לפתיחה',
           results: 'תוצאות',
           resultsBig: 'לדף התוצאות',
+          // the section buttons, in page order
+          jump: {
+            facts: 'פרטי התחרות',
+            dates: 'מה קורה ומתי',
+            register: 'איך נרשמים',
+            after: 'אחרי ההרשמה',
+            shoot: 'איך יורים ומנקדים',
+            rules: 'הכללים',
+            results: 'תוצאות',
+            questions: 'יש שאלות?',
+          },
+          up: 'חזרה לתפריט',
           facts: 'פרטי התחרות',
           ends: 'סיום התחרות',
           endsSub: 'בשעה {time}. בוחרים יום אחד שנוח לכם ויורים במועדון שלכם.',
@@ -722,6 +786,17 @@
           open: 'open it here',
           results: 'Results',
           resultsBig: 'Open the results page',
+          jump: {
+            facts: 'Details',
+            dates: 'What happens when',
+            register: 'How to register',
+            after: 'After you register',
+            shoot: 'How to shoot',
+            rules: 'The rules',
+            results: 'Results',
+            questions: 'Questions?',
+          },
+          up: 'Back to the menu',
           facts: 'Competition details',
           ends: 'Competition ends',
           endsSub: 'At {time}. Pick one day that suits you and shoot at your own club.',
@@ -898,7 +973,8 @@
           v
             ? `<div class="kpi"><dt>${label}</dt><dd class="num ${v.length > 9 ? 'long' : ''}"><bdi>${v}</bdi></dd></div>`
             : '';
-        const tags = (a) => `<ul class="tags">${a.map((x) => `<li><bdi>${x}</bdi></li>`).join('')}</ul>`;
+        const tags = (a) =>
+          `<ul class="tags">${a.map((x) => `<li><bdi>${x}</bdi></li>`).join('')}</ul>`;
         const step = (s, i, more = '', c = '') =>
           `<li class="${c}"><span class="n">${i + 1}</span><div>${fill(s)}${more}</div></li>`;
         const sub = byTarget ? (arrows ? t.perTarget : '') : t.round;
@@ -908,8 +984,12 @@
   <div class="lang" role="group" aria-label="שפה / Language"><button id="lang-he" lang="he" aria-pressed="${lang === 'he'}">עברית</button><button id="lang-en" lang="en" aria-pressed="${lang === 'en'}">English</button></div>
   <h1><span class="ltr">ALL IN</span><small><bdi>${comp.name}</bdi></small></h1><p>${t.sum}</p>${regBtn(t.registerBig, 'btn')}
 </header>
+<nav class="band jump" id="menu">${Object.entries(t.jump)
+          .filter(([id]) => id !== 'questions' || phone)
+          .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+          .join('')}</nav>
 <main>
-<section class="band"><h2>${t.facts}</h2>
+<section id="facts" class="band"><h2>${t.facts}</h2>
   <dl class="kpis">
     <div class="kpi wide window"><dt>${t.ends}</dt><dd class="num">${values.day}</dd><dd><p>${fill(t.endsSub)}</p></dd></div>
     <div class="kpi"><dt>${byTarget ? t.targets : t.arrows}</dt><dd class="num">${byTarget ? n : n * arrows}</dd>${sub ? `<dd><p>${fill(sub)}</p></dd>` : ''}</div>
@@ -920,22 +1000,31 @@
   ${comp.distance || comp.targetFace ? `<p class="note">${t.right}</p>` : ''}
   <div class="trust">${heart}<div><h3>${t.trustT}</h3><p>${t.trust}</p></div></div>
 </section>
-<section class="band gold"><h2>${t.dates}</h2><ol class="time">${t.tl.map(([a, b], i) => `<li class="${i > 1 ? 'shoot' : ''} ${i === 2 ? 'open' : ''}"><div>${a}<b>${fill(b)}</b></div></li>`).join('')}</ol></section>
-<section class="band"><h2>${t.regT}</h2><ol class="steps reg">${t.reg.map((s, i) => step(s, i, i === 2 ? `<strong class="warn">${t.warn}</strong>` : '')).join('')}</ol><p class="note">${t.before}</p></section>
-<section class="band" style="padding-top:0"><h2>${t.afterT}</h2><div class="stack">${t.after.map((p) => `<p>${p}</p>`).join('')}</div>
+<section id="dates" class="band gold"><h2>${t.dates}</h2><ol class="time">${t.tl.map(([a, b], i) => `<li class="${i > 1 ? 'shoot' : ''} ${i === 2 ? 'open' : ''}"><div>${a}<b>${fill(b)}</b></div></li>`).join('')}</ol></section>
+<section id="register" class="band"><h2>${t.regT}</h2><ol class="steps reg">${t.reg.map((s, i) => step(s, i, i === 2 ? `<strong class="warn">${t.warn}</strong>` : '')).join('')}</ol><p class="note">${t.before}</p></section>
+<section id="after" class="band" style="padding-top:0"><h2>${t.afterT}</h2><div class="stack">${t.after.map((p) => `<p>${p}</p>`).join('')}</div>
   <ul class="stat">${t.stat.map(([a, b], i) => `<li><span class="chip s${i}">${a}</span><p>${b}</p></li>`).join('')}</ul></section>
-<section class="band gold"><h2>${t.shootT}</h2><h3 class="sub" style="margin-top:0">${t.preT}</h3><ul class="check">${t.pre.map((s) => `<li>${tick}<span>${s}</span></li>`).join('')}</ul>
+<section id="shoot" class="band gold"><h2>${t.shootT}</h2><h3 class="sub" style="margin-top:0">${t.preT}</h3><ul class="check">${t.pre.map((s) => `<li>${tick}<span>${s}</span></li>`).join('')}</ul>
   <h3 class="sub">${t.goT}</h3><ol class="steps">${t
     .go(byTarget)
     .map((s, i) => (i === 7 ? step(s, i, `<b>${t.final}</b>`, 'final') : step(s, i)))
     .join('')}</ol></section>
-<section class="band"><h2>${t.rulesT}</h2><ol class="rules">${t.rules.map(([a, b], i) => `<li class="${i === 3 ? 'final' : ''}">${ic(ICONS[i])}<div><h3>${i + 1}. ${a}</h3><p>${fill(b)}</p></div></li>`).join('')}</ol></section>
-<section class="band sky"><h2>${t.resT}</h2><div class="stack">${t.res.map((p) => `<p>${fill(p)}</p>`).join('')}${btn('results', t.resultsBig, 'btn')}</div>
-  ${phone ? `<div class="contact stack"><h2>${t.qT}</h2><p>${fill(t.q)}</p><a class="btn" href="${Online.waLink(phone, '')}">${t.wa}</a></div>` : ''}
+<section id="rules" class="band"><h2>${t.rulesT}</h2><ol class="rules">${t.rules.map(([a, b], i) => `<li class="${i === 3 ? 'final' : ''}">${ic(ICONS[i])}<div><h3>${i + 1}. ${a}</h3><p>${fill(b)}</p></div></li>`).join('')}</ol></section>
+<section id="results" class="band sky"><h2>${t.resT}</h2><div class="stack">${t.res.map((p) => `<p>${fill(p)}</p>`).join('')}${btn('results', t.resultsBig, 'btn')}</div>
+  ${phone ? `<div id="questions" class="contact stack"><h2>${t.qT}</h2><p>${fill(t.q)}</p><a class="btn" href="${Online.waLink(phone, '')}">${t.wa}</a></div>` : ''}
   <p class="bye">${t.bye}</p></section>
 </main>
+<a class="up" id="up" href="#menu" aria-label="${t.up}" title="${t.up}" hidden>↑</a>
 <nav class="bar">${regBtn(t.register)}${btn('scoring', t.scoring)}${btn('results', t.results)}</nav>`;
+        showUp();
       }
+
+      // the ↑ button shows only after the section buttons are off the screen
+      function showUp() {
+        const menu = document.getElementById('menu');
+        if (menu) document.getElementById('up').hidden = menu.getBoundingClientRect().bottom > 60;
+      }
+      addEventListener('scroll', showUp, { passive: true });
 
       document.getElementById('page').addEventListener('click', (e) => {
         const b = e.target.closest('.lang button');
