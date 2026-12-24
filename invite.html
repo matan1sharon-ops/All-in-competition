@@ -2,149 +2,534 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ALL IN — Invitation</title>
+    <title>ALL IN — הזמנה</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap"
     />
     <style>
       :root {
-        --bg: #111;
-        --surface: #1e1e1e;
-        --surface2: #2a2a2a;
-        --border: #333;
-        --accent: #ffd700;
-        --red: #e53935;
-        --text: #f0f0f0;
-        --muted: #aaa;
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #14171a);
+        --ink: light-dark(#15181b, #f3f1ea);
+        --soft: light-dark(#4b5258, #b9bfc4);
+        --sky: light-dark(#35b4ea, #0a4663);
+        --gold: light-dark(#ffd91f, #e6b80f);
+        --red: light-dark(#d3202c, #b3202a);
+        --card: light-dark(#eef7fc, #20262b);
+        --card2: light-dark(#fff, #14171a);
+        --line: light-dark(#15181b, #f3f1ea);
+        --rule: light-dark(#cfd8dd, #3a4248);
+      }
+      *,
+      ::before,
+      ::after {
+        box-sizing: border-box;
       }
       * {
-        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 16px;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          400 17px/1.55 Rubik,
+          Arial,
+          sans-serif;
+        overflow-x: clip;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      ul,
+      dl,
+      dd {
         margin: 0;
         padding: 0;
       }
-      body {
-        font-family: 'Barlow', Arial, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        font-size: 17px;
-        line-height: 1.6;
-        padding: 20px 16px 48px;
-      }
-      main {
-        max-width: 640px;
-        margin: 0 auto;
-      }
-      .top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-      }
-      .logo {
-        font-family: 'Barlow Condensed', sans-serif;
-        font-size: 30px;
-        font-weight: 900;
-        letter-spacing: 4px;
-        color: var(--accent);
-      }
-      .lang button {
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        color: var(--muted);
-        padding: 8px 14px;
-        border-radius: 8px;
-        font: inherit;
-        font-size: 14px;
-        cursor: pointer;
-      }
-      .lang button.active {
-        background: var(--accent);
-        color: #000;
-        font-weight: 600;
-      }
-      h1 {
-        font-size: 28px;
-        line-height: 1.25;
-        margin-bottom: 14px;
-      }
-      h2 {
-        font-size: 21px;
-        color: var(--accent);
-        margin: 32px 0 10px;
-      }
-      h3 {
-        font-size: 17px;
-        margin: 16px 0 6px;
-      }
-      p {
-        margin-bottom: 10px;
-      }
       ol,
       ul {
-        padding-inline-start: 26px;
-        margin-bottom: 10px;
+        list-style: none;
       }
-      li {
-        margin-bottom: 7px;
+      h2 {
+        font-size: clamp(30px, 7vw, 44px);
+        line-height: 1.08;
+        font-weight: 900;
+        margin-bottom: 20px;
+        text-wrap: balance;
       }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 12px;
-      }
-      th,
-      td {
-        text-align: start;
-        vertical-align: top;
-        padding: 10px 12px;
-        border: 1px solid var(--border);
-      }
-      th {
-        background: var(--surface2);
-        font-weight: 600;
-        width: 40%;
-      }
-      .btn {
-        display: block;
-        text-align: center;
-        background: var(--accent);
-        color: #000;
+      h3 {
+        font-size: 19px;
+        line-height: 1.25;
         font-weight: 700;
-        font-size: 18px;
-        padding: 14px;
-        border-radius: 10px;
-        text-decoration: none;
-        margin: 12px 0;
       }
-      .btn.second {
-        background: transparent;
-        color: var(--accent);
-        border: 1px solid var(--accent);
+      .band {
+        padding: 44px max(16px, calc((100vw - 880px) / 2));
       }
-      a {
-        color: var(--accent);
+      .sky {
+        background: var(--sky);
+      }
+      .gold,
+      .warn {
+        background: var(--gold);
+        --ink: #15181b;
+        --line: #15181b;
+        --bg: #fff;
+        --red: #c81c28;
+        color: var(--ink);
+      }
+      a,
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
+      }
+      .ltr {
+        white-space: nowrap;
+        direction: ltr;
+        unicode-bidi: isolate;
       }
       .msg {
         text-align: center;
-        padding: 40px 0;
-        color: var(--muted);
+        padding: 80px 20px;
+        font-size: 20px;
+        font-weight: 500;
+      }
+      /* hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding-top: 0;
+        padding-bottom: 36px;
+      }
+      .hero svg {
+        position: absolute;
+        top: -96px;
+        inset-inline-end: max(-96px, calc((100vw - 1100px) / 2 - 60px));
+        width: 430px;
+        height: 430px;
+      }
+      [dir='ltr'] .hero svg {
+        transform: scaleX(-1);
+      }
+      .lang {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        margin-top: 14px;
+        background: var(--bg);
+        border-radius: 99px;
+        padding: 3px;
+      }
+      .lang button {
+        border: 0;
+        background: none;
+        border-radius: 99px;
+        min-height: 44px;
+        padding: 0 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .lang [aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .hero h1 {
+        position: relative;
+        margin-top: 286px;
+        font-size: clamp(46px, 13vw, 52px);
+        line-height: 1;
+        font-weight: 900;
+      }
+      .hero h1 small {
+        display: block;
+        font-size: 0.52em;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .hero p {
+        position: relative;
+        margin: 14px 0 20px;
+        font-size: 18px;
+        max-width: 34em;
+      }
+      @media (min-width: 680px) {
+        .hero h1 {
+          margin-top: 120px;
+        }
+        .hero h1,
+        .hero p {
+          max-width: 50%;
+        }
+      }
+      .btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 8px 26px;
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 700;
+        font-size: 19px;
+        line-height: 1.2;
+        text-decoration: none;
+        text-align: center;
+        max-width: 420px;
+      }
+      .btn.off {
+        background: transparent;
+        color: var(--ink);
+        border: 2px dashed currentColor;
+        cursor: not-allowed;
+      }
+      /* key facts */
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .kpi {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .kpi.wide {
+        grid-column: 1/-1;
+      }
+      .kpi dt {
+        font-weight: 500;
+        font-size: 16px;
+        color: var(--soft);
+      }
+      .kpi .num {
+        font-size: 32px;
+        font-weight: 900;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+      }
+      .kpi .num.long {
+        font-size: 20px;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+      .kpi p {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .kpi.window {
+        background: var(--red);
+        color: #fff;
+      }
+      .kpi.window dt {
+        color: #fff;
+      }
+      .kpi.window .num {
+        font-size: 46px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tags li {
+        background: var(--bg);
+        border-radius: 99px;
+        padding: 4px 13px;
+        font-weight: 500;
+      }
+      .note {
+        margin-top: 16px;
+        font-weight: 500;
+      }
+      .trust {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      /* timeline */
+      .time li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 14px;
+        padding-bottom: 26px;
+        position: relative;
+      }
+      .time li:last-child {
+        padding-bottom: 0;
+      }
+      .time li::before {
+        content: '';
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 7px solid var(--line);
+        z-index: 1;
+      }
+      .time li:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: 12px;
+        top: 26px;
+        bottom: -2px;
+        width: 4px;
+        background: var(--line);
+      }
+      .time .shoot::before {
+        border-color: var(--red);
+      }
+      .time li.open::after {
+        background: var(--red) !important;
+        width: 12px !important;
+        inset-inline-start: 8px !important;
+      }
+      .time b {
+        display: block;
+        font-size: 20px;
+        line-height: 1.35;
+      }
+      /* steps */
+      .steps {
+        display: grid;
+        gap: 12px;
+      }
+      .steps > li {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .gold .steps > li {
+        background: var(--card2);
+        --ink: light-dark(#15181b, #f3f1ea);
+        --bg: light-dark(#fff, #14171a);
+        color: var(--ink);
+      }
+      .n {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        font-size: 22px;
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .steps > li > div {
+        padding-top: 8px;
+      }
+      .warn {
+        display: block;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-top: 10px;
+        font-weight: 500;
+      }
+      .gold .steps > li.final {
+        background: var(--red);
+        color: #fff;
+      }
+      .final .n {
+        background: #fff;
+        color: #b3202a;
+      }
+      .final b {
+        display: block;
+        font-size: 20px;
+        line-height: 1.3;
+        margin-top: 4px;
+      }
+      .link {
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+      .sub {
+        font-size: 22px;
+        margin: 30px 0 12px;
+      }
+      .check li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent);
+      }
+      .check svg {
+        width: 26px;
+        height: 26px;
+      }
+      /* statuses */
+      .stat {
+        display: grid;
+        gap: 18px;
+        margin-top: 22px;
+      }
+      .stat li {
+        display: grid;
+        gap: 7px;
+        justify-items: start;
+      }
+      .chip {
+        border-radius: 99px;
+        padding: 7px 16px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .s0 {
+        background: #ffd91f;
+        color: #15181b;
+      }
+      .s1 {
+        background: #0b6b99;
+        color: #fff;
+      }
+      .s2 {
+        background: #15181b;
+        color: #fff;
+        box-shadow: 0 0 0 1.5px var(--rule);
+      }
+      .s3 {
+        background: light-dark(#dfe4e7, #454d53);
+        color: var(--ink);
+      }
+      /* rules */
+      .rules {
+        display: grid;
+        gap: 12px;
+      }
+      .rules li {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 14px;
+      }
+      .rules h3 {
+        margin: 2px 0 5px;
+      }
+      .ic {
+        width: 44px;
+        height: 44px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .rules .ic {
+        color: light-dark(#0b6b99, #6cc9f2);
+      }
+      .rules li.final {
+        background: var(--red);
+        color: #fff;
+      }
+      .rules .final .ic {
+        color: #fff;
+      }
+      @media (min-width: 680px) {
+        .kpis {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .kpi.half {
+          grid-column: span 2;
+        }
+        .rules,
+        .reg {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .rules li:last-child {
+          grid-column: 1/-1;
+        }
+      }
+      .stack p + p {
+        margin-top: 12px;
+      }
+      .stack .btn {
+        margin-top: 20px;
+      }
+      .contact {
+        background: var(--bg);
+        border-radius: 22px;
+        padding: 22px 18px;
+        margin-top: 36px;
+      }
+      .contact h2 {
+        margin-bottom: 10px;
+      }
+      .bye {
+        margin-top: 28px;
+        font-size: 24px;
+        font-weight: 900;
+      }
+      /* bottom bar */
+      .bar {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 5;
+        background: var(--ink);
+        color: var(--bg);
+        padding: 8px max(8px, calc((100vw - 560px) / 2))
+          calc(8px + env(safe-area-inset-bottom, 0px));
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .bar > * {
+        min-height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+        line-height: 1.2;
+        text-decoration: none;
+        text-align: center;
+        background: #ffd91f;
+        color: #15181b;
+      }
+      .bar .off {
+        background: transparent;
+        color: inherit;
+        border: 1.5px dashed currentColor;
+        cursor: not-allowed;
+      }
+      .bar :focus-visible {
+        outline-color: #d3202c;
       }
     </style>
   </head>
   <body>
-    <main>
-      <div class="top">
-        <div class="logo">ALL IN</div>
-        <div class="lang">
-          <button id="lang-he" onclick="setLang('he')">עברית</button>
-          <button id="lang-en" onclick="setLang('en')">EN</button>
-        </div>
-      </div>
-      <div id="content"><div class="msg">⏳</div></div>
-    </main>
-
+    <div id="page"><div class="msg">⏳</div></div>
     <script src="online.js"></script>
     <script type="module">
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -200,227 +585,366 @@
       const BOWS = ['Recurve', 'Compound', 'Barebow', 'Traditional', 'Longbow'];
       const AGES = ['U12', 'U14', 'U18', 'U21', 'Senior', 'Master 50+', 'Master 60+'];
 
-      // the round as the scoring app counts it
-      function roundText() {
-        const he = lang === 'he';
-        const targets = (n, a) =>
-          he ? `${n} מטרות, ${a} חצים בכל מטרה` : `${n} targets, ${a} arrows at each target`;
-        const ends = (n, a) =>
-          he
-            ? `${n * a} חצים, ${n} סבבים של ${a} חצים`
-            : `${n * a} arrows, ${n} ends of ${a} arrows`;
+      // The round as the scoring app counts it. byTarget: shot target by target, not in ends.
+      function roundInfo() {
         switch (comp.discipline) {
           case 'Indoor':
-            return ends(20, 3);
+            return { n: 20, arrows: 3 };
           case '3D':
-            return targets(24, 2);
+            return { n: 24, arrows: 2, byTarget: true };
           case 'Field':
-            return targets(24, 3);
-          case 'Custom': {
-            const n = (comp.targetConfig || []).length || 24;
-            return he ? `${n} מטרות` : `${n} targets`;
-          }
+            return { n: 24, arrows: 3, byTarget: true };
+          case 'Custom':
+            return { n: (comp.targetConfig || []).length || 24, arrows: 0, byTarget: true };
           default:
-            return ends(12, 6);
+            return { n: 12, arrows: 6 };
         }
       }
 
+      /* Page text. {name} is replaced with a value or a link of this competition (see render). */
+      const TEXT = {
+        he: {
+          sum: 'יורים במועדון שלכם, בכל יום שנוח לכם, עד סיום התחרות. מקלידים את התוצאות בטלפון, וכשכולם מסיימים רואים מי ניצח.',
+          missing: 'התחרות לא נמצאה. בדקו את הקישור.',
+          conn: 'אין חיבור. נסו שוב.',
+          register: 'הרשמה',
+          registerBig: 'להרשמה לתחרות',
+          regClosed: 'ההרשמה סגורה',
+          over: 'התחרות הסתיימה',
+          scoring: 'אפליקציית ניקוד',
+          open: 'לפתיחה',
+          results: 'תוצאות',
+          resultsBig: 'לדף התוצאות',
+          facts: 'פרטי התחרות',
+          ends: 'סיום התחרות',
+          endsSub: 'בשעה {time}. בוחרים יום אחד שנוח לכם ויורים במועדון שלכם.',
+          arrows: 'חצים',
+          round: '{n} סבבים של {a} חצים',
+          targets: 'מטרות',
+          perTarget: '{a} חצים בכל מטרה',
+          distance: 'מרחק',
+          face: 'נייר מטרה',
+          fee: 'דמי השתתפות',
+          bows: 'סוגי קשת',
+          ages: 'קבוצות גיל',
+          right: 'יש לירות במרחק הנכון ועל נייר המטרה הנכון לסוג הקשת ולקבוצת הגיל שלכם.',
+          trustT: 'תחרות שמבוססת על אמון',
+          trust:
+            'אין שופטים. אנחנו סומכים על כל קשת וקשתית שיירו בהגינות וירשמו את התוצאה האמיתית שלהם.',
+          dates: 'מה קורה ומתי',
+          tl: [
+            ['נרשמים', 'בכל זמן עד הסיום'],
+            ['המארגן מאשר אתכם', 'מקבלים הודעת וואטסאפ'],
+            ['יורים', 'מיד אחרי האישור, ביום שנוח לכם'],
+            ['התחרות מסתיימת', '{end}'],
+          ],
+          regT: 'איך נרשמים',
+          reg: [
+            'פותחים את קישור ההרשמה: {registerLink}',
+            'ממלאים שם, מועדון, סוג קשת, קבוצת גיל ומגדר.',
+            'רושמים את מספר הטלפון.',
+            'לוחצים על ״הרשמה״.',
+          ],
+          warn: 'רשמו אותו בזהירות! תצטרכו בדיוק את המספר הזה כדי לפתוח את כרטיס הניקוד שלכם בהמשך. כל מספר נרשם פעם אחת.',
+          before: 'הירשמו לפחות יום אחד לפני הסיום, כדי שיהיה לנו זמן לאשר אתכם.',
+          afterT: 'אחרי ההרשמה',
+          after: [
+            'המארגן בודק את ההרשמה ומאשר אתכם. כשתאושרו תקבלו הודעת וואטסאפ, ואז אפשר להתחיל לירות.',
+            'אפשר גם לבדוק לבד בכל רגע: פותחים את אפליקציית הניקוד ומקלידים את מספר הטלפון. יופיע אחד מהמצבים האלה:',
+          ],
+          stat: [
+            ['ממתין לאישור', 'קיבלנו את ההרשמה שלכם. נא להמתין למארגן.'],
+            ['כרטיס הניקוד שלכם', 'אושרתם. אפשר לירות עכשיו.'],
+            ['התוצאה נשלחה', 'סיימתם. התוצאה שלכם שמורה.'],
+            ['סגור', 'התחרות הסתיימה.'],
+          ],
+          shootT: 'איך יורים ורושמים ניקוד',
+          preT: 'לפני שמתחילים',
+          pre: [
+            'בוחרים יום שבו יש מספיק זמן לירות את כל המקצה.',
+            'מטעינים את הטלפון.',
+            'מציבים את נייר המטרה הנכון במרחק הנכון.',
+          ],
+          goT: 'הירי',
+          go: (byTarget) => [
+            'פותחים את אפליקציית הניקוד: {scoringLink}',
+            'מקלידים את מספר הטלפון שאיתו נרשמתם. כרטיס הניקוד שלכם נפתח. הוא רק שלכם, כך שאין צורך לבחור דבר.',
+            byTarget ? 'יורים את המטרה הראשונה.' : 'יורים את הסבב הראשון.',
+            'ניגשים למטרה ומקלידים את הניקוד של כל חץ. מתחילים מהחץ עם הניקוד הגבוה ביותר.',
+            byTarget
+              ? 'בודקים את המספרים ואז עוברים למטרה הבאה.'
+              : 'בודקים את המספרים ואז עוברים לסבב הבא.',
+            byTarget ? 'ממשיכים כך עד שכל המטרות הושלמו.' : 'ממשיכים כך עד שכל הסבבים הושלמו.',
+            'בודקים את הניקוד פעם אחרונה.',
+            'לוחצים על ״שליחה״.',
+          ],
+          final: 'אחרי הלחיצה על ״שליחה״ התוצאה סופית. אי אפשר לשנות אותה.',
+          rulesT: 'הכללים',
+          rules: [
+            ['ניסיון אחד בלבד', 'כל משתתף ומשתתפת יורים את המקצה פעם אחת.'],
+            ['הכול ברצף אחד', 'יורים את כל המקצה באותו יום, מההתחלה ועד הסוף.'],
+            [
+              'הטלפון כבה? אין בעיה',
+              'אם הטלפון כבה או שהאפליקציה נסגרה, פותחים אותה שוב ומקלידים את מספר הטלפון. ממשיכים מהמקום שבו עצרתם.',
+            ],
+            ['השליחה סופית', 'אחרי הלחיצה על ״שליחה״ אי אפשר לירות שוב או לשנות את התוצאה.'],
+            [
+              'שולחים לפני הסיום',
+              'כרטיס הניקוד נפתח כשהמארגן מאשר אתכם, ונסגר ב־{end}. אם לא שלחתם עד אז, התוצאה לא תיחשב.',
+            ],
+            [
+              'יושר מעל הכול',
+              'רשמו את הערך האמיתי של כל חץ. אם אתם לא בטוחים לגבי חץ שנוגע בקו, בקשו ממישהו לידכם להסתכל.',
+            ],
+            ['רק מספר הטלפון שלכם', 'אין לפתוח כרטיס ניקוד של מישהו אחר.'],
+          ],
+          resT: 'תוצאות',
+          res: [
+            'התוצאה שלכם מופיעה בדף התוצאות מיד אחרי הלחיצה על ״שליחה״. תוצאות של מי שעדיין יורים לא מוצגות.',
+            'כולם יכולים לראות את הדירוג בכל רגע. הדירוג הוא לפי סוג קשת, קבוצת גיל ומגדר.',
+            'התוצאות הסופיות יהיו מוכנות כשהתחרות מסתיימת, ב־{day}.',
+          ],
+          qT: 'יש שאלות?',
+          q: 'פנו אל {organizer} בוואטסאפ: {phone}',
+          organizer: 'המארגן',
+          wa: 'שליחת הודעה בוואטסאפ',
+          bye: 'בהצלחה ותיהנו!',
+        },
+        en: {
+          sum: 'Shoot at your own club, on any day you like, until the competition ends. Type your scores on your phone. When everyone is done, we see who won.',
+          missing: 'Competition not found. Check the link.',
+          conn: 'No connection. Please try again.',
+          register: 'Register',
+          registerBig: 'Register for the competition',
+          regClosed: 'Registration is closed',
+          over: 'The competition has ended',
+          scoring: 'Scoring app',
+          open: 'open it here',
+          results: 'Results',
+          resultsBig: 'Open the results page',
+          facts: 'Competition details',
+          ends: 'Competition ends',
+          endsSub: 'At {time}. Pick one day that suits you and shoot at your own club.',
+          arrows: 'Arrows',
+          round: '{n} ends of {a} arrows',
+          targets: 'Targets',
+          perTarget: '{a} arrows at each target',
+          distance: 'Distance',
+          face: 'Target face',
+          fee: 'Entry fee',
+          bows: 'Bow types',
+          ages: 'Age groups',
+          right:
+            'Shoot at the right distance and on the right target face for your bow type and age group.',
+          trustT: 'This competition works on trust',
+          trust:
+            'There are no judges. We trust every archer to shoot fairly and write their real score.',
+          dates: 'What happens when',
+          tl: [
+            ['You register', 'At any time until the end'],
+            ['The organizer confirms you', 'You get a WhatsApp message'],
+            ['You shoot', 'Right after you are confirmed, on a day you like'],
+            ['The competition ends', '{end}'],
+          ],
+          regT: 'How to register',
+          reg: [
+            'Open the registration link: {registerLink}',
+            'Fill in your name, club, bow type, age group and gender.',
+            'Write your phone number.',
+            'Press Register.',
+          ],
+          warn: 'Write it carefully! You will need this exact number to open your scorecard later. Each number can register once.',
+          before: 'Register at least one day before the end, so we have time to approve you.',
+          afterT: 'After you register',
+          after: [
+            'The organizer checks your registration and confirms you. You will get a WhatsApp message when you are confirmed, and then you can start shooting.',
+            'You can also check by yourself at any time: open the scoring app and type your phone number. It will show one of these:',
+          ],
+          stat: [
+            [
+              'Waiting for confirmation',
+              'We got your registration. Please wait for the organizer.',
+            ],
+            ['Your scorecard', 'You are confirmed. You can shoot now.'],
+            ['Score submitted', 'You finished. Your score is saved.'],
+            ['Closed', 'The competition has ended.'],
+          ],
+          shootT: 'How to shoot and score',
+          preT: 'Before you start',
+          pre: [
+            'Pick a day when you have enough time to shoot the whole round.',
+            'Charge your phone.',
+            'Set up the right target face at the right distance.',
+          ],
+          goT: 'Shooting',
+          go: (byTarget) => [
+            'Open the scoring app: {scoringLink}',
+            'Type the phone number you registered with. Your scorecard opens. It is only yours, so there is nothing to choose.',
+            `Shoot your first ${byTarget ? 'target' : 'end'}.`,
+            'Walk to the target and type the score of each arrow. Start with the highest arrow.',
+            `Check the numbers. Then go to the next ${byTarget ? 'target' : 'end'}.`,
+            `Do this until all ${byTarget ? 'targets' : 'ends'} are done.`,
+            'Check your scores one last time.',
+            'Press Submit.',
+          ],
+          final: 'After you press Submit, your score is final. You cannot change it.',
+          rulesT: 'The rules',
+          rules: [
+            ['One try only', 'Each archer shoots the round one time.'],
+            ['All in one go', 'Shoot the whole round on the same day, from start to finish.'],
+            [
+              'Phone died? No problem',
+              'If your phone dies or the app closes, open it again and type your phone number. You continue from where you stopped.',
+            ],
+            [
+              'Submit is final',
+              'After you press Submit, you cannot shoot again or change your score.',
+            ],
+            [
+              'Submit before the end',
+              'Your scorecard opens when the organizer confirms you, and closes on {end}. If you did not submit by then, your score does not count.',
+            ],
+            [
+              'Be honest',
+              'Write the real value of every arrow. If you are not sure about a line cutter, ask someone near you to look.',
+            ],
+            ['Your own phone number only', 'Do not open someone else’s scorecard.'],
+          ],
+          resT: 'Results',
+          res: [
+            'Your score appears on the results page right after you press Submit. Scores of archers who are still shooting are not shown.',
+            'Everyone can see the ranking at any time. Archers are ranked by bow type, age group and gender.',
+            'The final results are ready when the competition ends on {day}.',
+          ],
+          qT: 'Questions?',
+          q: 'Contact {organizer} on WhatsApp: {phone}',
+          organizer: 'the organizer',
+          wa: 'Message on WhatsApp',
+          bye: 'Good luck and have fun!',
+        },
+      };
+
+      // one icon for each rule, in the same order
+      const ICONS = [
+        '<circle cx="12" cy="12" r="9"/><path d="M10 9l2.5-2v10"/>',
+        '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+        '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.5 11v3M6 11v3"/>',
+        '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+        '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+        '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+        '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="10" r="2"/><path d="M9 16c.5-2 5.5-2 6 0"/>',
+      ];
+      const ic = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+      const heart = ic(
+        '<path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/>',
+      );
+      const tick =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+      const RINGS = [
+        '#fff',
+        '#fff',
+        '#1b1d1f',
+        '#1b1d1f',
+        '#1c8fc9',
+        '#1c8fc9',
+        '#d9222e',
+        '#d9222e',
+        '#ffd91f',
+        '#ffd91f',
+      ];
+      // an arrow in the face: point at (x,y), shaft towards the viewer
+      const arrow = (x, y, r, c) =>
+        `<g transform="translate(${x} ${y})"><path d="M0 0L-128 62" stroke="#000" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/><g transform="rotate(${r})"><path d="M0-3H-126V3H0z" fill="#2c3136"/><path d="M0-3H-126V-1H0z" fill="#8b949b"/><path d="M-82-3L-94-16H-122L-116-3z" fill="${c}"/><path d="M-82 3L-94 16H-122L-116 3z" fill="${c}"/><path d="M-82 3L-94 16H-122L-116 3z" fill="#000" fill-opacity=".25"/><path d="M-126-4h-9v8h9z" fill="#ffd91f"/></g><circle r="4.5" fill="#15181b"/></g>`;
+      const target = `<svg viewBox="0 0 430 430" aria-hidden="true"><circle cx="207" cy="227" r="200" fill="#000" fill-opacity=".22"/><g transform="translate(215 215)">${RINGS.map((f, i) => `<circle r="${200 - i * 20}" fill="${f}" stroke="${i === 3 ? '#fff' : '#15181b'}" stroke-width="1.2"/>`).join('')}<path d="M-4 0H4M0-4V4" stroke="#15181b" stroke-width="1.5"/>${arrow(-12, -10, 8, '#35b4ea')}${arrow(12, 20, -14, '#fff')}${arrow(-34, 38, -34, '#d9222e')}</g></svg>`;
+
       function render() {
-        const he = lang === 'he';
+        const t = TEXT[lang];
+        const page = document.getElementById('page');
         document.documentElement.lang = lang;
-        document.documentElement.dir = he ? 'rtl' : 'ltr';
-        document.getElementById('lang-he').classList.toggle('active', he);
-        document.getElementById('lang-en').classList.toggle('active', !he);
-        const box = document.getElementById('content');
+        document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
         if (problem) {
-          const text = {
-            missing: he
-              ? 'התחרות לא נמצאה. בדקו את הקישור.'
-              : 'Competition not found. Check the link.',
-            conn: he ? 'אין חיבור. נסו שוב.' : 'No connection. Please try again.',
-          }[problem];
-          box.innerHTML = `<div class="msg">${text}</div>`;
+          page.innerHTML = `<div class="msg">${t[problem]}</div>`;
           return;
         }
         if (!comp) return;
         document.title = `ALL IN — ${comp.name}`;
-        const link = (page) => `${APP_BASE}/${page}.html?comp=${compId}&lang=${lang}`;
-        const end = Online.endText(comp.endAt, lang);
-        const day = Online.endDate(comp.endAt);
-        // rounds shot target by target (3D, Field, Custom) say "target" and not "end"
-        const byTarget = ['3D', 'Field', 'Custom'].includes(comp.discipline);
-        const row = ([k, v]) => (v ? `<tr><th>${k}</th><td dir="auto">${v}</td></tr>` : '');
-        const list = (tag, items) =>
-          `<${tag}>${items.map((i) => `<li>${i}</li>`).join('')}</${tag}>`;
-        const bows = (comp.allowedBows || BOWS).join(', ');
-        const ages = (comp.allowedAges || AGES).join(', ');
-        const hasPlace = comp.distance || comp.targetFace;
-        const contact = Online.normPhone(comp.contactPhone);
-        const waHref = contact ? Online.waLink(contact, '') : '';
-        const over = Online.isOver(comp) || comp.archived;
-        const regButton =
-          over || comp.regClosed
-            ? `<p><strong>${he ? (over ? 'התחרות הסתיימה.' : 'ההרשמה סגורה.') : over ? 'The competition has ended.' : 'Registration is closed.'}</strong></p>`
-            : `<a class="btn" href="${link('register')}">${he ? 'להרשמה' : 'Register'}</a>`;
-        const scoreButton = `<a class="btn second" href="${link('scoring')}">${he ? 'אפליקציית הניקוד' : 'Scoring app'}</a>`;
-        const resultsButton = `<a class="btn second" href="${link('results')}">${he ? 'תוצאות' : 'Results'}</a>`;
 
-        box.innerHTML = he
-          ? `<h1>${comp.name}</h1>
-<p>אתם מוזמנים לתחרות ALL IN אונליין! יורים במועדון שלכם, בכל יום שנוח לכם, עד סיום התחרות. מקלידים את התוצאות בטלפון. כשכולם מסיימים, רואים מי ניצח.</p>
-<p>אין שופטים. התחרות מבוססת על אמון: אנחנו סומכים על כל קשת שיירה בהגינות ויכתוב את התוצאה האמיתית.</p>
-${regButton}
-<h2>פרטי התחרות</h2>
-<table>${[
-              ['סיום התחרות', end],
-              ['מקצה', roundText()],
-              ['מרחק', comp.distance],
-              ['פני מטרה', comp.targetFace],
-              ['סוגי קשת', bows],
-              ['קבוצות גיל', ages],
-              ['דמי השתתפות', comp.fee],
-            ]
-              .map(row)
-              .join('')}</table>
-${hasPlace ? '<p>יורים מהמרחק הנכון ועל פני המטרה הנכונים לפי סוג הקשת וקבוצת הגיל שלכם.</p>' : ''}
-<h2>איך נרשמים</h2>
-${list('ol', [
-  `פותחים את <a href="${link('register')}">קישור ההרשמה</a>.`,
-  'ממלאים שם, מועדון, סוג קשת, קבוצת גיל ומין.',
-  'כותבים מספר טלפון. <strong>כתבו אותו בזהירות!</strong> תצטרכו בדיוק את המספר הזה כדי לפתוח את כרטיס הניקוד. כל מספר נרשם פעם אחת.',
-  'לוחצים <strong>הרשמה</strong>.',
-])}
-<p>אפשר להירשם בכל זמן עד סיום התחרות. הירשמו לפחות יום אחד לפני הסיום, כדי שיהיה לנו זמן לאשר אתכם.</p>
-<h2>אחרי ההרשמה</h2>
-<p>המארגן בודק את ההרשמה ומאשר אתכם. כשתאושרו תקבלו הודעת וואטסאפ, ואז אפשר להתחיל לירות.</p>
-<p>אפשר גם לבדוק לבד בכל זמן: פותחים את אפליקציית הניקוד ומקלידים את מספר הטלפון. יופיע אחד מאלה:</p>
-<table>${[
-              ['ממתין לאישור', 'קיבלנו את ההרשמה. חכו לאישור המארגן.'],
-              ['כרטיס הניקוד שלכם', 'אושרתם. אפשר לירות עכשיו.'],
-              ['התוצאה נשלחה', 'סיימתם. התוצאה שמורה.'],
-              ['סגור', 'התחרות הסתיימה.'],
-            ]
-              .map(row)
-              .join('')}</table>
-<h2>איך יורים ומנקדים</h2>
-<h3>לפני שמתחילים</h3>
-${list('ul', [
-  'בחרו יום שיש לכם בו מספיק זמן לירות את כל המקצה.',
-  'הטעינו את הטלפון.',
-  'הציבו את פני המטרה הנכונים במרחק הנכון.',
-])}
-<h3>הירי</h3>
-${list('ol', [
-  `פותחים את <a href="${link('scoring')}">אפליקציית הניקוד</a>.`,
-  'מקלידים את מספר הטלפון שנרשמתם איתו. כרטיס הניקוד נפתח. הוא רק שלכם, אז אין מה לבחור.',
-  byTarget ? 'יורים את המטרה הראשונה.' : 'יורים את הסבב הראשון.',
-  'הולכים למטרה ומקלידים את הניקוד של כל חץ. מתחילים מהחץ הגבוה ביותר.',
-  byTarget ? 'בודקים את המספרים. עוברים למטרה הבאה.' : 'בודקים את המספרים. עוברים לסבב הבא.',
-  byTarget ? 'ממשיכים כך עד שכל המטרות נגמרות.' : 'ממשיכים כך עד שכל הסבבים נגמרים.',
-  'בודקים את התוצאות פעם אחרונה.',
-  'לוחצים <strong>שליחה</strong>.',
-])}
-<p>אחרי שלוחצים שליחה, התוצאה סופית. אי אפשר לשנות אותה.</p>
-${scoreButton}
-<h2>החוקים</h2>
-${list('ol', [
-  '<strong>ניסיון אחד בלבד.</strong> כל קשת יורה את המקצה פעם אחת.',
-  '<strong>הכול ברצף.</strong> יורים את כל המקצה באותו יום, מההתחלה ועד הסוף.',
-  '<strong>הטלפון נכבה? אין בעיה.</strong> אם הטלפון נכבה או האפליקציה נסגרה, פותחים שוב ומקלידים את מספר הטלפון. ממשיכים מהמקום שעצרתם.',
-  '<strong>שליחה היא סופית.</strong> אחרי שלוחצים שליחה אי אפשר לירות שוב או לשנות את התוצאה.',
-  `<strong>שולחים לפני הסיום.</strong> כרטיס הניקוד נפתח כשהמארגן מאשר אתכם, ונסגר ב-${end}. מי שלא שלח עד אז, התוצאה שלו לא נחשבת.`,
-  '<strong>הוגנות.</strong> כותבים את הערך האמיתי של כל חץ. לא בטוחים אם חץ נוגע בקו? בקשו ממישהו לידכם להסתכל.',
-  '<strong>רק מספר הטלפון שלכם.</strong> לא פותחים כרטיס ניקוד של מישהו אחר.',
-])}
-<h2>תוצאות</h2>
-<p>התוצאה שלכם מופיעה בדף התוצאות מיד אחרי שלוחצים שליחה. תוצאות של קשתים שעדיין יורים לא מוצגות.</p>
-<p>כולם יכולים לראות את הדירוג בכל זמן. הדירוג לפי סוג קשת, קבוצת גיל ומין.</p>
-<p>התוצאות הסופיות מוכנות כשהתחרות מסתיימת ב-${day}.</p>
-${resultsButton}
-${contact ? `<h2>שאלות?</h2><p>פנו אל ${comp.organizer || 'המארגן'} בוואטסאפ: <a href="${waHref}" dir="ltr">${comp.contactPhone}</a></p>` : ''}
-<p>בהצלחה ותהנו!</p>`
-          : `<h1>${comp.name}</h1>
-<p>You are invited to the ALL IN Online Competition! You shoot at your own club, on any day you like, until the competition ends. You type your scores on your phone. When everyone is done, we see who won.</p>
-<p>There are no judges. This competition works on trust: we trust every archer to shoot fairly and write their real score.</p>
-${regButton}
-<h2>Competition details</h2>
-<table>${[
-              ['Competition ends', end],
-              ['Round', roundText()],
-              ['Distance', comp.distance],
-              ['Target face', comp.targetFace],
-              ['Bow types', bows],
-              ['Age groups', ages],
-              ['Entry fee', comp.fee],
-            ]
-              .map(row)
-              .join('')}</table>
-${hasPlace ? '<p>Shoot at the right distance and on the right target face for your bow type and age group.</p>' : ''}
-<h2>How to register</h2>
-${list('ol', [
-  `Open the <a href="${link('register')}">registration link</a>.`,
-  'Fill in your name, club, bow type, age group and gender.',
-  'Write your phone number. <strong>Write it carefully!</strong> You will need this exact number to open your scorecard later. Each number can register once.',
-  'Press <strong>Register</strong>.',
-])}
-<p>You can register at any time until the competition ends. Register at least one day before the end, so we have time to approve you.</p>
-<h2>After you register</h2>
-<p>The organizer checks your registration and confirms you. You will get a WhatsApp message when you are confirmed, and then you can start shooting.</p>
-<p>You can also check by yourself at any time: open the scoring app and type your phone number. It will show one of these:</p>
-<table>${[
-              [
-                'Waiting for confirmation',
-                'We got your registration. Please wait for the organizer.',
-              ],
-              ['Your scorecard', 'You are confirmed. You can shoot now.'],
-              ['Score submitted', 'You finished. Your score is saved.'],
-              ['Closed', 'The competition has ended.'],
-            ]
-              .map(row)
-              .join('')}</table>
-<h2>How to shoot and score</h2>
-<h3>Before you start</h3>
-${list('ul', [
-  'Pick a day when you have enough time to shoot the whole round.',
-  'Charge your phone.',
-  'Set up the right target face at the right distance.',
-])}
-<h3>Shooting</h3>
-${list('ol', [
-  `Open the <a href="${link('scoring')}">scoring app</a>.`,
-  'Type the phone number you registered with. Your scorecard opens. It is only yours, so there is nothing to choose.',
-  byTarget ? 'Shoot your first target.' : 'Shoot your first end.',
-  'Walk to the target and type the score of each arrow. Start with the highest arrow.',
-  `Check the numbers. Then go to the next ${byTarget ? 'target' : 'end'}.`,
-  `Do this until all ${byTarget ? 'targets' : 'ends'} are done.`,
-  'Check your scores one last time.',
-  'Press <strong>Submit</strong>.',
-])}
-<p>After you press Submit, your score is final. You cannot change it.</p>
-${scoreButton}
-<h2>The rules</h2>
-${list('ol', [
-  '<strong>One try only.</strong> Each archer shoots the round one time.',
-  '<strong>All in one go.</strong> Shoot the whole round on the same day, from start to finish.',
-  '<strong>Phone died? No problem.</strong> If your phone dies or the app closes, open it again and type your phone number. You continue from where you stopped.',
-  '<strong>Submit is final.</strong> After you press Submit, you cannot shoot again or change your score.',
-  `<strong>Submit before the end.</strong> Your scorecard opens when the organizer confirms you, and closes on ${end}. If you did not submit by then, your score does not count.`,
-  '<strong>Be honest.</strong> Write the real value of every arrow. If you are not sure about a line cutter, ask someone near you to look.',
-  '<strong>Your own phone number only.</strong> Do not open someone else’s scorecard.',
-])}
-<h2>Results</h2>
-<p>Your score appears on the results page right after you press Submit. Scores of archers who are still shooting are not shown.</p>
-<p>Everyone can see the ranking at any time. Archers are ranked by bow type, age group and gender.</p>
-<p>The final results are ready when the competition ends on ${day}.</p>
-${resultsButton}
-${contact ? `<h2>Questions?</h2><p>Contact ${comp.organizer || 'the organizer'} on WhatsApp: <a href="${waHref}" dir="ltr">${comp.contactPhone}</a></p>` : ''}
-<p>Good luck and have fun!</p>`;
+        const url = (p) => `${APP_BASE}/${p}.html?comp=${compId}&lang=${lang}`;
+        const over = Online.isOver(comp) || comp.archived;
+        const canRegister = !over && !comp.regClosed;
+        const closedText = over ? t.over : t.regClosed;
+        const { n, arrows, byTarget } = roundInfo();
+        const phone = Online.normPhone(comp.contactPhone);
+        const textLink = (p) => `<a class="link" href="${url(p)}">${t.open}</a>`;
+        const values = {
+          n,
+          a: arrows,
+          day: `<span class="ltr">${Online.endDate(comp.endAt)}</span>`,
+          time: Online.endTime(comp.endAt),
+          end: Online.endText(comp.endAt, lang),
+          registerLink: canRegister ? textLink('register') : closedText,
+          scoringLink: textLink('scoring'),
+          organizer: comp.organizer || t.organizer,
+          phone: `<span class="ltr">${comp.contactPhone || ''}</span>`,
+        };
+        const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => values[k]);
+        const btn = (p, label, cls = '') => `<a class="${cls}" href="${url(p)}">${label}</a>`;
+        const regBtn = (label, cls = '') =>
+          canRegister
+            ? btn('register', label, cls)
+            : `<span class="${cls} off" role="link" aria-disabled="true">${closedText}</span>`;
+        // a detail that was left empty in admin has no card
+        const fact = (label, v) =>
+          v
+            ? `<div class="kpi"><dt>${label}</dt><dd class="num ${v.length > 9 ? 'long' : ''}"><bdi>${v}</bdi></dd></div>`
+            : '';
+        const tags = (a) => `<ul class="tags">${a.map((x) => `<li><bdi>${x}</bdi></li>`).join('')}</ul>`;
+        const step = (s, i, more = '', c = '') =>
+          `<li class="${c}"><span class="n">${i + 1}</span><div>${fill(s)}${more}</div></li>`;
+        const sub = byTarget ? (arrows ? t.perTarget : '') : t.round;
+
+        page.innerHTML = `
+<header class="band sky hero">${target}
+  <div class="lang" role="group" aria-label="שפה / Language"><button id="lang-he" lang="he" aria-pressed="${lang === 'he'}">עברית</button><button id="lang-en" lang="en" aria-pressed="${lang === 'en'}">English</button></div>
+  <h1><span class="ltr">ALL IN</span><small><bdi>${comp.name}</bdi></small></h1><p>${t.sum}</p>${regBtn(t.registerBig, 'btn')}
+</header>
+<main>
+<section class="band"><h2>${t.facts}</h2>
+  <dl class="kpis">
+    <div class="kpi wide window"><dt>${t.ends}</dt><dd class="num">${values.day}</dd><dd><p>${fill(t.endsSub)}</p></dd></div>
+    <div class="kpi"><dt>${byTarget ? t.targets : t.arrows}</dt><dd class="num">${byTarget ? n : n * arrows}</dd>${sub ? `<dd><p>${fill(sub)}</p></dd>` : ''}</div>
+    ${fact(t.distance, comp.distance)}${fact(t.face, comp.targetFace)}${fact(t.fee, comp.fee)}
+    <div class="kpi wide half"><dt>${t.bows}</dt><dd>${tags(comp.allowedBows || BOWS)}</dd></div>
+    <div class="kpi wide half"><dt>${t.ages}</dt><dd>${tags(comp.allowedAges || AGES)}</dd></div>
+  </dl>
+  ${comp.distance || comp.targetFace ? `<p class="note">${t.right}</p>` : ''}
+  <div class="trust">${heart}<div><h3>${t.trustT}</h3><p>${t.trust}</p></div></div>
+</section>
+<section class="band gold"><h2>${t.dates}</h2><ol class="time">${t.tl.map(([a, b], i) => `<li class="${i > 1 ? 'shoot' : ''} ${i === 2 ? 'open' : ''}"><div>${a}<b>${fill(b)}</b></div></li>`).join('')}</ol></section>
+<section class="band"><h2>${t.regT}</h2><ol class="steps reg">${t.reg.map((s, i) => step(s, i, i === 2 ? `<strong class="warn">${t.warn}</strong>` : '')).join('')}</ol><p class="note">${t.before}</p></section>
+<section class="band" style="padding-top:0"><h2>${t.afterT}</h2><div class="stack">${t.after.map((p) => `<p>${p}</p>`).join('')}</div>
+  <ul class="stat">${t.stat.map(([a, b], i) => `<li><span class="chip s${i}">${a}</span><p>${b}</p></li>`).join('')}</ul></section>
+<section class="band gold"><h2>${t.shootT}</h2><h3 class="sub" style="margin-top:0">${t.preT}</h3><ul class="check">${t.pre.map((s) => `<li>${tick}<span>${s}</span></li>`).join('')}</ul>
+  <h3 class="sub">${t.goT}</h3><ol class="steps">${t
+    .go(byTarget)
+    .map((s, i) => (i === 7 ? step(s, i, `<b>${t.final}</b>`, 'final') : step(s, i)))
+    .join('')}</ol></section>
+<section class="band"><h2>${t.rulesT}</h2><ol class="rules">${t.rules.map(([a, b], i) => `<li class="${i === 3 ? 'final' : ''}">${ic(ICONS[i])}<div><h3>${i + 1}. ${a}</h3><p>${fill(b)}</p></div></li>`).join('')}</ol></section>
+<section class="band sky"><h2>${t.resT}</h2><div class="stack">${t.res.map((p) => `<p>${fill(p)}</p>`).join('')}${btn('results', t.resultsBig, 'btn')}</div>
+  ${phone ? `<div class="contact stack"><h2>${t.qT}</h2><p>${fill(t.q)}</p><a class="btn" href="${Online.waLink(phone, '')}">${t.wa}</a></div>` : ''}
+  <p class="bye">${t.bye}</p></section>
+</main>
+<nav class="bar">${regBtn(t.register)}${btn('scoring', t.scoring)}${btn('results', t.results)}</nav>`;
       }
-      window.setLang = (l) => {
-        lang = l;
+
+      document.getElementById('page').addEventListener('click', (e) => {
+        const b = e.target.closest('.lang button');
+        if (!b) return;
+        lang = b.lang;
         render();
-      };
-      render();
+        document.getElementById('lang-' + lang).focus();
+      });
+
       (async () => {
         try {
           const snap = compId ? await getDoc(doc(db, 'competitions', compId)) : null;
