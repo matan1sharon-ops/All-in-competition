@@ -1136,6 +1136,31 @@
             📷 SCAN QR CODE
           </button>
           <div id="comp-pick" style="display: none; margin-top: 12px"></div>
+          <!-- Open online competitions: no QR, the archer continues with his phone number -->
+          <div
+            id="online-list"
+            style="
+              display: none;
+              margin-top: 18px;
+              padding-top: 16px;
+              border-top: 1px solid var(--border);
+              text-align: center;
+            "
+          >
+            <div
+              style="font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900"
+              data-t="online_list_title"
+            >
+              ONLINE COMPETITION
+            </div>
+            <div
+              style="font-size: 14px; color: var(--muted); margin: 8px 0 14px"
+              data-t="online_list_help"
+            >
+              No QR code needed. Choose your competition.
+            </div>
+            <div id="online-list-items"></div>
+          </div>
           <button class="login-back" onclick="goToMainMenu()" style="margin-top: 12px">
             ← BACK TO MENU
           </button>
@@ -1677,6 +1702,7 @@
         selectedArcherId = null,
         discipline = 'Outdoor';
       let onlineComp = null; // set only when the page was opened for an online competition
+      let unwatchOnline = null;
       let targetConfig = [];
       let targetNum = null,
         targetArchers = [],
@@ -1905,6 +1931,8 @@
           threed_lbl: '🦌 3D',
           kill_lbl: '🎯 Kill',
           arrows: 'arrows',
+          online_list_title: 'ONLINE COMPETITION',
+          online_list_help: 'No QR code needed. Choose your competition.',
           online_phone_help: 'Type the phone number you registered with.',
           online_open: 'OPEN MY SCORECARD →',
           online_ends: 'Ends',
@@ -1990,6 +2018,8 @@
           threed_lbl: '🦌 3D',
           kill_lbl: '🎯 קטילה',
           arrows: 'חצים',
+          online_list_title: 'תחרות אונליין',
+          online_list_help: 'לא צריך קוד QR. בחרו את התחרות שלכם.',
           online_phone_help: 'הקלידו את מספר הטלפון שנרשמתם איתו.',
           online_open: 'פתיחת כרטיס הניקוד שלי ←',
           online_ends: 'סיום',
@@ -2099,6 +2129,7 @@
       }
       /* ── MAIN MENU ── */
       window.goToMainMenu = () => {
+        leaveOnline();
         stopQualSync();
         stopMatchSync();
         ['login-screen', 'scoring-screen', 'match-screen', 'summary-screen'].forEach((id) => {
@@ -2377,7 +2408,10 @@
           document.getElementById(s).style.display = s === id ? 'block' : 'none';
         });
       }
-      window.backToStep1 = () => showLoginStep(onlineComp ? 'login-step-phone' : 'login-step-1');
+      window.backToStep1 = () => {
+        showLoginStep(onlineComp ? 'login-step-phone' : 'login-step-1');
+        if (!onlineComp) loadOnlineList();
+      };
 
       /* ── ONLINE COMPETITION ──
          Opened with scoring.html?comp=… (no target). The archer types his phone number:
@@ -2387,6 +2421,40 @@
         document.getElementById('online-comp-name').textContent = '🏆 ' + (onlineComp.name || '');
         document.getElementById('online-ends').textContent =
           t('online_ends') + ': ' + Online.endText(onlineComp.endAt, currentLang);
+      }
+      // Open online competitions, under the QR button of the normal scoring screen
+      async function loadOnlineList() {
+        const box = document.getElementById('online-list');
+        let comps = [];
+        try {
+          const snap = await getDocs(collection(db, 'competitions'));
+          comps = snap.docs
+            .map((d) => ({ id: d.id, ...cleanData(d.data()) }))
+            .filter((c) => c.online && !c.archived && !Online.isOver(c));
+        } catch (e) {}
+        document.getElementById('online-list-items').innerHTML = comps
+          .map(
+            (c) =>
+              `<button class="login-btn" style="margin-bottom:10px;" onclick="pickOnline('${c.id}')">🌐 ${c.name}</button>`,
+          )
+          .join('');
+        box.style.display = comps.length ? 'block' : 'none';
+      }
+      window.pickOnline = (id) => {
+        document.getElementById('online-phone').value = '';
+        document.getElementById('online-error').style.display = 'none';
+        initOnline(id);
+      };
+      // Back at the main menu: the next choice can be a QR code or another online competition
+      function leaveOnline() {
+        if (unwatchOnline) unwatchOnline();
+        unwatchOnline = null;
+        onlineComp = null;
+        const label = document.querySelector('[data-t="online_confirm_archer"]');
+        if (label) {
+          label.dataset.t = 'confirm_archers';
+          label.textContent = t('confirm_archers');
+        }
       }
       async function initOnline(id) {
         let snap;
@@ -2398,7 +2466,8 @@
         if (!snap.exists() || !snap.data().online) return; // normal competition: the QR opens it
         onlineComp = { id, ...cleanData(snap.data()) };
         // the end time can be moved by the organizer while the app is open
-        onSnapshot(
+        if (unwatchOnline) unwatchOnline();
+        unwatchOnline = onSnapshot(
           compRef(id),
           (s) => {
             if (!s.exists()) return;
