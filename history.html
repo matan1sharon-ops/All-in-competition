@@ -688,7 +688,14 @@
         const names = ['archers', 'contacts', 'scores', 'brackets', 'matches', 'timer'];
         if ((await getDoc(compRef(id))).data()?.online) names.push('phones');
         for (const name of names) {
-          const snap = await getDocs(sub(id, name));
+          let snap;
+          try {
+            snap = await getDocs(sub(id, name));
+          } catch (e) {
+            // database still on the rules from before online competitions: no phone numbers saved there
+            if (name === 'phones' && e.code === 'permission-denied') continue;
+            throw e;
+          }
           await commitOps(snap.docs.map((d) => (b) => b.delete(d.ref)));
         }
         await deleteDoc(compRef(id));

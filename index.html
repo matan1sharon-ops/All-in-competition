@@ -2658,7 +2658,14 @@
         const names = ['archers', 'contacts', 'scores', 'brackets', 'matches', 'timer'];
         if ((await getDoc(compRef(id))).data()?.online) names.push('phones');
         for (const name of names) {
-          const snap = await getDocs(sub(id, name));
+          let snap;
+          try {
+            snap = await getDocs(sub(id, name));
+          } catch (e) {
+            // database still on the rules from before online competitions: no phone numbers saved there
+            if (name === 'phones' && e.code === 'permission-denied') continue;
+            throw e;
+          }
           await commitOps(snap.docs.map((d) => (b) => b.delete(d.ref)));
         }
         await deleteDoc(compRef(id));
@@ -4695,9 +4702,18 @@
         const snap = await getDoc(doc(db, 'competitions', currentCompId));
         const name = cleanData(snap.data())?.name || 'this competition';
         if (!confirm(`DELETE "${name}"?\n\nThis cannot be undone.`)) return;
+        try {
+          await deleteCompDeep(currentCompId);
+        } catch (e) {
+          console.error('delete competition', e);
+          toast(
+            (currentLang === 'he' ? 'המחיקה נכשלה: ' : 'Delete failed: ') + (e.code || e.message),
+            'error',
+          );
+          return;
+        }
         if (unwatchComp) unwatchComp();
         unwatchComp = null;
-        await deleteCompDeep(currentCompId);
         currentCompId = null;
         archers = [];
         targets = [];
